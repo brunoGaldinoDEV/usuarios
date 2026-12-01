@@ -217,19 +217,7 @@ export default function Conta() {
                                 value={formik.values.email}
                                 change={formik.handleChange} />
                             <CustomButton title="Redefinir Senha" type='button' name="redefSenhaConta" onClick={() => router.push('/Esq-senha')} />
-                            <br />
-                            <br />
-                            <h3>Excluir conta</h3>
-                            <p>Exclusão permanente da conta, perdendo todo e qualquer registro feito na mesma.</p>
-                            {/* Agora o botão abre o modal */}
-                            <CustomButton
-                                title="Excluir conta"
-                                type="button"
-                                name="excluirConta"
-                                onClick={() => setExcluirUser(true)}
-                            />
                         </div>
-
                         <div>
                             <CustomInputSearch
                                 label="CEP"
@@ -299,82 +287,107 @@ export default function Conta() {
                             />
                         </div>
                     </CustomContainerProfile>
+                    <CustomContainerProfile title="Opções de saída">
+                        <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
+                            <h3>Sair da conta</h3>
+                            <p>Desconecta sua conta deste dispositivo</p>
+                            <CustomButton
+                                title="Sair"
+                                type="button"
+                                name="sairConta"
+                                onClick={() => router.push('/')}
+                            />
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
+                            <h3>Excluir conta</h3>
+                            <p>Exclusão permanente da conta, perdendo todo e qualquer registro feito na mesma.</p>
+                            {/* Agora o botão abre o modal */}
+                            <CustomButton
+                                title="Excluir conta"
+                                type="button"
+                                name="excluirConta"
+                                onClick={() => setExcluirUser(true)}
+                            />
+                        </div>
+                    </CustomContainerProfile>
                 </form>
-            </FormikProvider>
+            </FormikProvider >
 
             {/* Modal de Confirmação de Exclusão */}
-            {excluirUser && (
-                <div
-                    onClick={() => !excluindo && setExcluirUser(false)}
-                    style={{
-                        position: "fixed",
-                        inset: 0,
-                        backgroundColor: "rgba(0, 0, 0, 0.55)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        zIndex: 1000
-                    }}
-                >
+            {
+                excluirUser && (
                     <div
-                        onClick={(e) => e.stopPropagation()}
+                        onClick={() => !excluindo && setExcluirUser(false)}
                         style={{
-                            backgroundColor: "#ffffff",
-                            color: "#1f2937",
-                            padding: "24px",
-                            borderRadius: "12px",
-                            width: "90%",
-                            maxWidth: "420px",
-                            boxShadow: "0 10px 25px rgba(0, 0, 0, 0.25)"
+                            position: "fixed",
+                            inset: 0,
+                            backgroundColor: "rgba(0, 0, 0, 0.55)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            zIndex: 1000
                         }}
                     >
-                        <h3 style={{ margin: "0 0 10px 0", color: "#dc2626", fontSize: "1.25rem" }}>
-                            Tem certeza que deseja excluir a conta?
-                        </h3>
-                        <p style={{ margin: "0 0 24px 0", fontSize: "0.95rem", color: "#4b5563", lineHeight: 1.5 }}>
-                            Essa ação é permanente e todos os seus dados e registros serão apagados.
-                        </p>
+                        <div
+                            onClick={(e) => e.stopPropagation()}
+                            style={{
+                                backgroundColor: "#ffffff",
+                                color: "#1f2937",
+                                padding: "24px",
+                                borderRadius: "12px",
+                                width: "90%",
+                                maxWidth: "420px",
+                                boxShadow: "0 10px 25px rgba(0, 0, 0, 0.25)"
+                            }}
+                        >
+                            <h3 style={{ margin: "0 0 10px 0", color: "#dc2626", fontSize: "1.25rem" }}>
+                                Tem certeza que deseja excluir a conta?
+                            </h3>
+                            <p style={{ margin: "0 0 24px 0", fontSize: "0.95rem", color: "#4b5563", lineHeight: 1.5 }}>
+                                Essa ação é permanente e todos os seus dados e registros serão apagados.
+                            </p>
 
-                        <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
-                            <button
-                                type="button"
-                                disabled={excluindo}
-                                onClick={() => setExcluirUser(false)}
-                                style={{
-                                    padding: "10px 18px",
-                                    borderRadius: "6px",
-                                    border: "1px solid #d1d5db",
-                                    backgroundColor: "#ffffff",
-                                    color: "#374151",
-                                    cursor: excluindo ? "not-allowed" : "pointer",
-                                    opacity: excluindo ? 0.6 : 1,
-                                    fontWeight: 500
-                                }}
-                            >
-                                Cancelar
-                            </button>
+                            <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
+                                <button
+                                    type="button"
+                                    disabled={excluindo}
+                                    onClick={() => setExcluirUser(false)}
+                                    style={{
+                                        padding: "10px 18px",
+                                        borderRadius: "6px",
+                                        border: "1px solid #d1d5db",
+                                        backgroundColor: "#ffffff",
+                                        color: "#374151",
+                                        cursor: excluindo ? "not-allowed" : "pointer",
+                                        opacity: excluindo ? 0.6 : 1,
+                                        fontWeight: 500
+                                    }}
+                                >
+                                    Cancelar
+                                </button>
 
-                            <button
-                                type="button"
-                                disabled={excluindo}
-                                onClick={() => excluirUsuario(id)}
-                                style={{
-                                    padding: "10px 18px",
-                                    borderRadius: "6px",
-                                    border: "none",
-                                    backgroundColor: "#dc2626",
-                                    color: "#ffffff",
-                                    cursor: excluindo ? "not-allowed" : "pointer",
-                                    opacity: excluindo ? 0.6 : 1,
-                                    fontWeight: 600
-                                }}
-                            >
-                                {excluindo ? "Excluindo..." : "Sim, excluir conta"}
-                            </button>
+                                <button
+                                    type="button"
+                                    disabled={excluindo}
+                                    onClick={() => excluirUsuario(id)}
+                                    style={{
+                                        padding: "10px 18px",
+                                        borderRadius: "6px",
+                                        border: "none",
+                                        backgroundColor: "#dc2626",
+                                        color: "#ffffff",
+                                        cursor: excluindo ? "not-allowed" : "pointer",
+                                        opacity: excluindo ? 0.6 : 1,
+                                        fontWeight: 600
+                                    }}
+                                >
+                                    {excluindo ? "Excluindo..." : "Sim, excluir conta"}
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            )}
+                )
+            }
         </>
     );
 }
