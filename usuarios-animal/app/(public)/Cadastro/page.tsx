@@ -113,7 +113,7 @@ function CadastroContent() {
 
         onSubmit: async (values) => {
             try {
-                const url = modoEdicao ? `api/atualizarUsuario/${idUsuario}` : "/api/cadPF";
+                const url = modoEdicao ? `api/atualizarUsuario/${idUsuario}` : "http://localhost:3010/cadPF";
 
                 const response = await fetch(url, {
                     method: modoEdicao ? "PUT" : "POST",
@@ -187,7 +187,7 @@ function CadastroContent() {
 
         async function carregarUsuario() {
             try {
-                const response = await fetch(`/api/usuarioModoEdicao/${idUsuario}`);
+                const response = await fetch(`http://localhost:3010/usuarioModoEdicao/${idUsuario}`);
                 const data = await response.json();
 
                 formik.setValues({

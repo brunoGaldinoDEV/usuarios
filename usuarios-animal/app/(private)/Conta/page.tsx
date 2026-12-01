@@ -82,7 +82,7 @@ export default function Conta() {
 
     const carregarUsuario = async (idUsuario: number) => {
         try {
-            const url = await fetch(`/api/usuarioSelecionado/${idUsuario}`);
+            const url = await fetch(`http://localhost:3010/usuarioSelecionado/${idUsuario}`);
             const info = await url.json();
 
             if (url.ok && info.usuario && info.usuario.length > 0) {
@@ -107,9 +107,9 @@ export default function Conta() {
         }
     };
 
-    const excluirUsuario = async (idUsuario: number) => {
+    const excluirUsuario = async (idUsuario: any) => {
         try {
-            const response = await fetch(`/api/deletarUsuario/${idUsuario}`, {
+            const response = await fetch(`http://localhost:3010/deletarUsuario/${idUsuario}`, {
                 method: 'DELETE',
             });
 
@@ -199,7 +199,7 @@ export default function Conta() {
                                 value={formik.values.email}
                                 change={formik.handleChange} />
                             <CustomButton title="Redefinir Senha" type='button' name="redefSenhaConta" onClick={() => router.push('/Esq-senha')} />
-                            <CustomButton title="Excluir conta" type="button" name="excluirConta" onClick={() => excluirUsuario }></CustomButton>
+                            <CustomButton title="Excluir conta" type="button" name="excluirConta" onClick={() => excluirUsuario(id) }></CustomButton>
                         </div>
 
                         <div>
