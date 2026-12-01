@@ -17,6 +17,7 @@ import type { Conta } from "@/types/Conta";
 export default function Conta() {
 
     const [id, setId] = useState('');
+    const [excluirUser, setExcluirUser] = useState(false);
 
 
     const opcoes = [
@@ -105,7 +106,28 @@ export default function Conta() {
             console.error("Erro ao carregar dados do usuário:", error);
         }
     };
-    
+
+    const excluirUsuario = async (idUsuario: number) => {
+        try {
+            const response = await fetch(`/api/deletarUsuario/${idUsuario}`, {
+                method: 'DELETE',
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.mensagem || data.erro || 'Erro ao excluir usuário.');
+                return;
+            }
+
+            alert(data.mensagem);
+
+        } catch (error) {
+            console.error('Erro na requisição:', error);
+            alert('Não foi possível conectar ao servidor.');
+        }
+    }
+
     useEffect(() => {
         const usuarioSalvo = localStorage.getItem("usuarioLogado");
 
@@ -117,8 +139,8 @@ export default function Conta() {
         const usuario = JSON.parse(usuarioSalvo);
         setId(usuario.id_usuario);
         carregarUsuario(usuario.id_usuario);
-    }, []); 
-    
+    }, []);
+
     return (
         <>
             <h1 style={{ justifySelf: "center", textAlign: "center", color: "#348888", marginBottom: "20px" }}>Seu Perfil</h1>
@@ -133,7 +155,7 @@ export default function Conta() {
                                 value={formik.values.nomePerfil}
                                 change={formik.handleChange}
                             ></CustomInput>
-                            <div style={{display: "flex", gap: "50px"}}>
+                            <div style={{ display: "flex", gap: "50px" }}>
                                 <CustomButton title="Editar Perfil" type="button" onClick={() => router.push(`/Cadastro?id=${id}`)}></CustomButton>
                             </div>
                         </div>
@@ -177,6 +199,7 @@ export default function Conta() {
                                 value={formik.values.email}
                                 change={formik.handleChange} />
                             <CustomButton title="Redefinir Senha" type='button' name="redefSenhaConta" onClick={() => router.push('/Esq-senha')} />
+                            <CustomButton title="Excluir conta" type="button" name="excluirConta" onClick={() => excluirUsuario }></CustomButton>
                         </div>
 
                         <div>
