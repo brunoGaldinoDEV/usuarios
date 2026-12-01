@@ -121,7 +121,7 @@ export default function Conta() {
     
     return (
         <>
-            <h1 style={{ justifySelf: "center", color: "#348888" }}>Seu Perfil</h1>
+            <h1 style={{ justifySelf: "center", textAlign: "center", color: "#348888", marginBottom: "20px" }}>Seu Perfil</h1>
             <FormikProvider value={formik}>
                 <form>
                     <CustomContainerProfile title="Perfil">
