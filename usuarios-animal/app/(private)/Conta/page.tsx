@@ -23,8 +23,9 @@ export default function Conta() {
     const formik = useFormik<Conta>({
         initialValues: {
             nomePerfil: "",
-            animalFavorito: "",
-            descricao: "",
+            cpf: "",
+            telefone: "",
+            dataNasc: "",
             email: "",
             senhaConta: "",
             cep: "",
@@ -79,8 +80,9 @@ export default function Conta() {
                 const dados = info.usuario[0];
                 formik.setValues({
                     nomePerfil: dados.nomePerfil || "",
-                    animalFavorito: "",
-                    descricao: "",
+                    cpf: dados.cpf_cnpj || "",
+                    telefone: dados.telefone || "",
+                    dataNasc: dados.data_nasc.split('T')[0] || "",
                     email: dados.email || "",
                     senhaConta: dados.senha || "",
                     cep: dados.cep || "",
@@ -151,6 +153,26 @@ export default function Conta() {
                                 value={formik.values.nomePerfil}
                                 change={formik.handleChange}
                             ></CustomInput>
+                            <CustomInput
+                                type="text"
+                                label="CPF"
+                                name="cpfPerfil"
+                                value={formik.values.cpf}
+                                change={formik.handleChange}
+                            />
+                            <CustomInput
+                                type="date"
+                                label="Data de Nascimento"
+                                name="dataNascPerfil"
+                                change={formik.handleChange}
+                                value={formik.values.dataNasc}
+                            />
+                            <CustomInput
+                                type="text"
+                                label="Número de Telefone"
+                                name="telefonePerfil"
+                                value={formik.values.telefone}
+                                change={formik.handleChange} />
                             <div style={{ display: "flex", gap: "50px" }}>
                                 <CustomButton title="Editar Perfil" type="button" onClick={() => router.push(`/Cadastro?id=${id}`)}></CustomButton>
                             </div>
@@ -191,7 +213,7 @@ export default function Conta() {
                             <CustomInput
                                 type="text"
                                 label="E-mail"
-                                name="email"
+                                name="emailPerfil"
                                 value={formik.values.email}
                                 change={formik.handleChange} />
                             <CustomButton title="Redefinir Senha" type='button' name="redefSenhaConta" onClick={() => router.push('/Esq-senha')} />
@@ -211,7 +233,7 @@ export default function Conta() {
                         <div>
                             <CustomInputSearch
                                 label="CEP"
-                                name="cep"
+                                name="cepPerfil"
                                 value={formik.values.cep}
                                 change={formik.handleChange} />
                             <table style={{ width: "100%" }}>
@@ -221,7 +243,7 @@ export default function Conta() {
                                             <CustomInput
                                                 type="text"
                                                 label="Endereço"
-                                                name="endereco"
+                                                name="enderecoPerfil"
                                                 value={formik.values.endereco}
                                                 change={formik.handleChange}
                                             />
@@ -229,7 +251,7 @@ export default function Conta() {
                                         <td>
                                             <CustomSelect
                                                 label="Estado"
-                                                name="estado"
+                                                name="estadoPerfil"
                                                 id="uf"
                                                 options={opcoesUF}
                                                 value={formik.values.estado}
@@ -242,7 +264,7 @@ export default function Conta() {
                                             <CustomInput
                                                 type="text"
                                                 label="Número"
-                                                name="numero"
+                                                name="numeroPerfil"
                                                 value={formik.values.numero}
                                                 change={formik.handleChange}
                                             />
@@ -251,7 +273,7 @@ export default function Conta() {
                                             <CustomInput
                                                 type="text"
                                                 label="Cidade"
-                                                name="cidade"
+                                                name="cidadePerfil"
                                                 value={formik.values.cidade}
                                                 change={formik.handleChange}
                                             />
@@ -260,7 +282,7 @@ export default function Conta() {
                                             <CustomInput
                                                 type="text"
                                                 label="Bairro"
-                                                name="bairro"
+                                                name="bairroPerfil"
                                                 value={formik.values.bairro}
                                                 change={formik.handleChange}
                                             />
@@ -272,7 +294,7 @@ export default function Conta() {
                                 type="text"
                                 label="Complemento"
                                 change={formik.handleChange}
-                                name="complemento"
+                                name="complementoPerfil"
                                 value={formik.values.complemento}
                             />
                         </div>
