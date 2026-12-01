@@ -19,7 +19,7 @@ app.get('/api/swagger.json', (req, res) => {
   res.send(swaggerSpec);
 });
 
-app.get('/api-docs', (req, res) => {
+app.get('/api/docs', (req, res) => {
   res.send(`
     <!DOCTYPE html>
     <html lang="pt-BR">
