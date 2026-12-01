@@ -1,7 +1,9 @@
 export interface Conta {
     nomePerfil: string;
+    cpf?: string;
+    telefone?: string;
+    dataNasc?: string;
     animalFavorito?: string;
-    descricao?: string;
     email: string;
     senhaConta: string;
     cep: string;

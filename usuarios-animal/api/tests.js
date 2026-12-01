@@ -236,56 +236,6 @@ app.post('/cadPF', async (req, res) => {
 
 /**
  * @swagger
- * /api/usuarioSelecionado/{id}:
- *   get:
- *     summary: Busca os dados de perfil de um usuário específico pelo ID
- *     tags: [Usuários]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: ID numérico do usuário
- *     responses:
- *       200:
- *         description: Dados do usuário encontrado
- *       500:
- *         description: Erro no servidor ao buscar usuário
- */
-app.get("/usuarioSelecionado/:id", async (req, res) => {
-    try {
-        const id = parseInt(req.params.id, 10);
-
-        const cn = await Conectar();
-        const resultado = await cn.request()
-            .input('id', sql.Int, id)
-            .query(`
-                SELECT 
-                    u.nome AS nomePerfil,
-                    u.email,
-                    u.senha,
-                    e.cep,
-                    e.logradouro AS endereco,
-                    e.numero,
-                    e.complemento,
-                    e.bairro,
-                    e.cidade,
-                    e.uf AS estado
-                FROM dbo.USUARIO u 
-                LEFT JOIN dbo.ENDERECO e ON u.id_usuario = e.id_usuario
-                WHERE u.id_usuario = @id
-            `);
-
-        return res.status(200).json({ usuario: resultado.recordset });
-    } catch (e) {
-        console.error("Erro ao buscar usuário:", e.message);
-        return res.status(500).json({ erro: e.message });
-    }
-});
-
-/**
- * @swagger
  * /api/login:
  *   post:
  *     summary: Autentica um usuário por e-mail ou CPF e senha
@@ -348,7 +298,7 @@ app.post("/login", async (req, res) => {
 
 /**
  * @swagger
- * /api/usuarioModoEdicao/{id}:
+ * /api/usuarioSelecionado/{id}:
  *   get:
  *     summary: Retorna os dados completos do usuário para preenchimento de formulário de edição
  *     tags: [Usuários]
@@ -365,7 +315,7 @@ app.post("/login", async (req, res) => {
  *       500:
  *         description: Erro ao buscar usuário
  */
-app.get("/usuarioModoEdicao/:id", async (req, res) => {
+app.get("/usuarioSelecionado/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id, 10);
 

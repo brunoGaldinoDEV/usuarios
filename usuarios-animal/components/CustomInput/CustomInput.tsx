@@ -21,6 +21,8 @@ export const CustomInput = (props: CustomInputProps) => {
 
     const {label, type, name, value, change, error, readOnly, step} = props;
 
+    const form = name?.includes('Perfil');
+
     return(
         <>
            <FloatingLabel
@@ -51,7 +53,7 @@ export const CustomInput = (props: CustomInputProps) => {
                     : name === "cep" ? "00000-000"
                     : undefined
                     } 
-                readOnly={readOnly !== undefined ? readOnly : name === "nomePerfil"}/>
+                readOnly={readOnly !== undefined ? readOnly : form}/>
                 <Form.Control.Feedback type='invalid'>
                     { error }
                 </Form.Control.Feedback>

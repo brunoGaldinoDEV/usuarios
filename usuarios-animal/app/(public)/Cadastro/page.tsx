@@ -187,7 +187,7 @@ function CadastroContent() {
 
         async function carregarUsuario() {
             try {
-                const response = await fetch(`http://localhost:3010/usuarioModoEdicao/${idUsuario}`);
+                const response = await fetch(`http://localhost:3010/usuarioSelecionado/${idUsuario}`);
                 const data = await response.json();
 
                 formik.setValues({
