@@ -12,7 +12,7 @@ app.use(express.json());
 
 app.use(cors());
 
-app.get('/infoUsuario', async (req, res) => {
+app.get('/api/infoUsuario', async (req, res) => {
     try {
         const cn = await Conectar();
         const resultado = await cn
@@ -42,7 +42,7 @@ app.get('/infoUsuario', async (req, res) => {
     }
 })
 
-app.post('/cadPF', async (req, res) => {
+app.post('/api/cadPF', async (req, res) => {
     try {
         const nome = req.body.nome;
         const cpf = req.body.cpf;
@@ -134,7 +134,7 @@ app.post('/cadPF', async (req, res) => {
     }
 })
 
-app.get("/usuarioSelecionado/:id", async (req, res) => {
+app.get("/api/usuarioSelecionado/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id, 10);
 
@@ -165,7 +165,7 @@ app.get("/usuarioSelecionado/:id", async (req, res) => {
     }
 });
 
-app.post("/login", async (req, res) => {
+app.post("/api/login", async (req, res) => {
     try {
         const { username, password } = req.body;
 
@@ -199,7 +199,7 @@ app.post("/login", async (req, res) => {
     }
 });
 
-app.get("/usuarioModoEdicao/:id", async (req, res) => {
+app.get("/api/usuarioModoEdicao/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id, 10);
 
@@ -232,7 +232,7 @@ app.get("/usuarioModoEdicao/:id", async (req, res) => {
     }
 });
 
-app.put("/atualizarUsuario/:id", async (req, res) => {
+app.put("/api/atualizarUsuario/:id", async (req, res) => {
     try {
         await Conectar();
 
@@ -307,7 +307,7 @@ app.put("/atualizarUsuario/:id", async (req, res) => {
     }
 });
 
-app.delete("/deletarUsuario/:id", async (req, res) => {
+app.delete("/api/deletarUsuario/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id, 10);
 
@@ -338,6 +338,8 @@ app.delete("/deletarUsuario/:id", async (req, res) => {
 });
 
 
-app.listen(port, () => {
+/* app.listen(port, () => {
     console.log(`servidor http://localhost:${port}`);
-})
+}) */
+
+module.exports = app;

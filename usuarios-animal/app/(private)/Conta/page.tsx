@@ -81,7 +81,7 @@ export default function Conta() {
 
     const carregarUsuario = async (idUsuario: number) => {
         try {
-            const url = await fetch(`http://localhost:3010/usuarioSelecionado/${idUsuario}`);
+            const url = await fetch(`/api/usuarioSelecionado/${idUsuario}`);
             const info = await url.json();
 
             if (url.ok && info.usuario && info.usuario.length > 0) {

@@ -1,28 +1,34 @@
-// Criaremos configuração de conexão
-// Módulo mssql
-const sql = require("mssql/msnodesqlv8");
+// Carrega as variáveis do arquivo .env
+require("dotenv").config();
 
-// Criar um objeto de configuração do banco
+// Módulo mssql padrão (sem o msnodesqlv8)
+const sql = require("mssql");
+
+// Objeto de configuração do banco no Azure
 const database = {
-    // user: '', 
-    // password: '',
-    server: 'localhost',
-    database: 'GESTAO_ANIMAL',
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    server: process.env.DB_SERVER,
+    database: process.env.DB_DATABASE,
     options: {
-        encrypt: false,
-        trustServerCertificate: true,
-        trustedConnection: true
-    },
-    driver: "ODBC Driver 17 for SQL Server" // win + R > odbcad32 > Drivers > ODBC Driver 17for SQL Server
-}
+        encrypt: true, // Obrigatório para Azure SQL
+        trustServerCertificate: false
+    }
+};
 
-// Criar uma função CONECTAR
+// Função CONECTAR
 async function Conectar() {
-    const db = await sql.connect(database);
-    console.log('Conectado!!');
-    return db;
+    try {
+        const db = await sql.connect(database);
+        console.log('Conectado ao Azure SQL!!');
+        return db;
+    } catch (erro) {
+        console.error('Erro ao conectar no Azure SQL:', erro);
+        throw erro;
+    }
 }
 
 // Testar
 Conectar();
+
 module.exports = { sql, Conectar };
