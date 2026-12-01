@@ -217,17 +217,6 @@ export default function Conta() {
                                 value={formik.values.email}
                                 change={formik.handleChange} />
                             <CustomButton title="Redefinir Senha" type='button' name="redefSenhaConta" onClick={() => router.push('/Esq-senha')} />
-                            <br />
-                            <br />
-                            <h3>Excluir conta</h3>
-                            <p>Exclusão permanente da conta, perdendo todo e qualquer registro feito na mesma.</p>
-                            {/* Agora o botão abre o modal */}
-                            <CustomButton
-                                title="Excluir conta"
-                                type="button"
-                                name="excluirConta"
-                                onClick={() => setExcluirUser(true)}
-                            />
                         </div>
 
                         <div>
@@ -296,6 +285,29 @@ export default function Conta() {
                                 change={formik.handleChange}
                                 name="complementoPerfil"
                                 value={formik.values.complemento}
+                            />
+                        </div>
+                    </CustomContainerProfile>
+                    <CustomContainerProfile title="Opções de saída">
+                        <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
+                            <h3>Sair da conta</h3>
+                            <p>Desconecta sua conta deste dispositivo</p>
+                            <CustomButton
+                                title="Sair"
+                                type="button"
+                                name="sairConta"
+                                onClick={() => router.push('/')}
+                            />
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
+                            <h3>Excluir conta</h3>
+                            <p>Exclusão permanente da conta, perdendo todo e qualquer registro feito na mesma.</p>
+                            {/* Agora o botão abre o modal */}
+                            <CustomButton
+                                title="Excluir conta"
+                                type="button"
+                                name="excluirConta"
+                                onClick={() => setExcluirUser(true)}
                             />
                         </div>
                     </CustomContainerProfile>
