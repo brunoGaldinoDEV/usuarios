@@ -35,7 +35,7 @@ export default function MainVisitante(){
         validationSchema: loginFormSchema,
 
         onSubmit: async (values) => {
-            try{
+            try {
                 const response = await fetch("/api/login", {
                     method: 'POST',
                     headers: {
@@ -45,19 +45,26 @@ export default function MainVisitante(){
                         username: values.username,
                         password: values.password
                     })
-                })
+                });
 
                 const data = await response.json();
 
+                if (!response.ok || !data.token) {
+                    alert(data.erro || "Usuário ou senha inválidos.");
+                    return;
+                }
+
+                localStorage.setItem("token", data.token);
                 localStorage.setItem("usuarioLogado", JSON.stringify(data.usuario));
 
                 router.push("/Conta");
                 
             } catch (e) {
                 console.error(e);
+                alert("Erro ao conectar com o servidor.");
             }
         }
-    })
+    });
 
     return(
         <>
