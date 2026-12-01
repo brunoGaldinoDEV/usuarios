@@ -4,8 +4,6 @@ const cors = require('cors');
 
 const { sql, Conectar } = require('./database');
 
-const port = 3010;
-
 const app = express();
 
 app.use(express.json());
@@ -62,7 +60,7 @@ app.post('/api/cadPF', async (req, res) => {
         const campo = await cn.request()
             .input("nome", sql.VarChar(100), nome)
             .input("cpf", sql.VarChar(18), cpf)
-            .input("dataNasc", sql.Date, dataNasc)
+            .input("dataNasc", sql.Date, dataNasc ? new Date(dataNasc) : null)
             .input("telefone", sql.VarChar(20), telefone)
             .input("email", sql.VarChar(100), email)
             .input("senha", sql.VarChar(255), senha)
@@ -258,7 +256,7 @@ app.put("/api/atualizarUsuario/:id", async (req, res) => {
             .input("id", sql.Int, id)
             .input("nome", sql.VarChar(100), nome)
             .input("cpf", sql.VarChar(18), cpf)
-            .input("dataNasc", sql.Date, dataNasc)
+            .input("dataNasc", sql.Date, dataNasc ? new Date(dataNasc) : null)
             .input("telefone", sql.VarChar(20), telefone)
             .input("email", sql.VarChar(100), email)
             .input("cep", sql.VarChar(10), cep)
