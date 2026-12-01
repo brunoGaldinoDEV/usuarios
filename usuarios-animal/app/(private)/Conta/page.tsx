@@ -18,7 +18,7 @@ export default function Conta() {
 
     const [id, setId] = useState('');
     const [excluirUser, setExcluirUser] = useState(false);
-
+    const [excluindo, setExcluindo] = useState(false);
 
     const opcoes = [
         { id: "1", value: "Cachorro", label: "Cachorro" },
@@ -28,7 +28,7 @@ export default function Conta() {
         { id: "5", value: "Hamster", label: "Hamster" },
         { id: "6", value: "Porquinho da Índia", label: "Porquinho da Índia" },
         { id: "7", value: "Saruê", label: "Saruê" },
-    ]
+    ];
 
     const formik = useFormik<Conta>({
         initialValues: {
@@ -78,7 +78,7 @@ export default function Conta() {
         { id: "24", value: "SP", label: "São Paulo" },
         { id: "25", value: "SE", label: "Sergipe" },
         { id: "26", value: "TO", label: "Tocantins" }
-    ]
+    ];
 
     const carregarUsuario = async (idUsuario: number) => {
         try {
@@ -107,8 +107,9 @@ export default function Conta() {
         }
     };
 
-    const excluirUsuario = async (idUsuario: any) => {
+    const excluirUsuario = async (idUsuario: string | number) => {
         try {
+            setExcluindo(true);
             const response = await fetch(`http://localhost:3010/deletarUsuario/${idUsuario}`, {
                 method: 'DELETE',
             });
@@ -120,13 +121,18 @@ export default function Conta() {
                 return;
             }
 
-            alert(data.mensagem);
+            setExcluirUser(false);
+            localStorage.removeItem("usuarioLogado");
+            alert(data.mensagem || 'Conta excluída com sucesso!');
+            router.push("/");
 
         } catch (error) {
             console.error('Erro na requisição:', error);
             alert('Não foi possível conectar ao servidor.');
+        } finally {
+            setExcluindo(false);
         }
-    }
+    };
 
     useEffect(() => {
         const usuarioSalvo = localStorage.getItem("usuarioLogado");
@@ -199,7 +205,17 @@ export default function Conta() {
                                 value={formik.values.email}
                                 change={formik.handleChange} />
                             <CustomButton title="Redefinir Senha" type='button' name="redefSenhaConta" onClick={() => router.push('/Esq-senha')} />
-                            <CustomButton title="Excluir conta" type="button" name="excluirConta" onClick={() => excluirUsuario(id) }></CustomButton>
+                            <br />
+                            <br />
+                            <h3>Excluir conta</h3>
+                            <p>Exclusão permanente da conta, perdendo todo e qualquer registro feito na mesma.</p>
+                            {/* Agora o botão abre o modal */}
+                            <CustomButton
+                                title="Excluir conta"
+                                type="button"
+                                name="excluirConta"
+                                onClick={() => setExcluirUser(true)}
+                            />
                         </div>
 
                         <div>
@@ -229,12 +245,10 @@ export default function Conta() {
                                                 value={formik.values.estado}
                                                 change={formik.handleChange}
                                             />
-
                                         </td>
                                     </tr>
                                     <tr>
                                         <td>
-
                                             <CustomInput
                                                 type="text"
                                                 label="Número"
@@ -253,7 +267,6 @@ export default function Conta() {
                                             />
                                         </td>
                                         <td>
-
                                             <CustomInput
                                                 type="text"
                                                 label="Bairro"
@@ -261,7 +274,6 @@ export default function Conta() {
                                                 value={formik.values.bairro}
                                                 change={formik.handleChange}
                                             />
-
                                         </td>
                                     </tr>
                                 </tbody>
@@ -277,6 +289,80 @@ export default function Conta() {
                     </CustomContainerProfile>
                 </form>
             </FormikProvider>
+
+            {/* Modal de Confirmação de Exclusão */}
+            {excluirUser && (
+                <div
+                    onClick={() => !excluindo && setExcluirUser(false)}
+                    style={{
+                        position: "fixed",
+                        inset: 0,
+                        backgroundColor: "rgba(0, 0, 0, 0.55)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        zIndex: 1000
+                    }}
+                >
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        style={{
+                            backgroundColor: "#ffffff",
+                            color: "#1f2937",
+                            padding: "24px",
+                            borderRadius: "12px",
+                            width: "90%",
+                            maxWidth: "420px",
+                            boxShadow: "0 10px 25px rgba(0, 0, 0, 0.25)"
+                        }}
+                    >
+                        <h3 style={{ margin: "0 0 10px 0", color: "#dc2626", fontSize: "1.25rem" }}>
+                            Tem certeza que deseja excluir a conta?
+                        </h3>
+                        <p style={{ margin: "0 0 24px 0", fontSize: "0.95rem", color: "#4b5563", lineHeight: 1.5 }}>
+                            Essa ação é permanente e todos os seus dados e registros serão apagados.
+                        </p>
+
+                        <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
+                            <button
+                                type="button"
+                                disabled={excluindo}
+                                onClick={() => setExcluirUser(false)}
+                                style={{
+                                    padding: "10px 18px",
+                                    borderRadius: "6px",
+                                    border: "1px solid #d1d5db",
+                                    backgroundColor: "#ffffff",
+                                    color: "#374151",
+                                    cursor: excluindo ? "not-allowed" : "pointer",
+                                    opacity: excluindo ? 0.6 : 1,
+                                    fontWeight: 500
+                                }}
+                            >
+                                Cancelar
+                            </button>
+
+                            <button
+                                type="button"
+                                disabled={excluindo}
+                                onClick={() => excluirUsuario(id)}
+                                style={{
+                                    padding: "10px 18px",
+                                    borderRadius: "6px",
+                                    border: "none",
+                                    backgroundColor: "#dc2626",
+                                    color: "#ffffff",
+                                    cursor: excluindo ? "not-allowed" : "pointer",
+                                    opacity: excluindo ? 0.6 : 1,
+                                    fontWeight: 600
+                                }}
+                            >
+                                {excluindo ? "Excluindo..." : "Sim, excluir conta"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 }
