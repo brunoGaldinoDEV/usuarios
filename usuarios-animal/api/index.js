@@ -315,7 +315,7 @@ app.post("/api/login", async (req, res) => {
  *       500:
  *         description: Erro ao buscar usuário
  */
-app.get("/usuarioSelecionado/:id", async (req, res) => {
+app.get("/api/usuarioSelecionado/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id, 10);
 
