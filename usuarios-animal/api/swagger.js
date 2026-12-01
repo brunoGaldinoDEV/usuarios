@@ -68,7 +68,7 @@ const options = {
       },
     },
   },
-  // IMPORTANTE: Troque './index.js' pelo nome exato do seu arquivo principal!
+  
   apis: [path.join(__dirname, './index.js')], 
 };
 
