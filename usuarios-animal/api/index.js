@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 
 const cors = require('cors');
@@ -6,6 +7,9 @@ const swaggerSpec = require('./swagger');
 
 const { sql, Conectar } = require('./database');
 
+const jwt = require('jsonwebtoken');
+const JWT_SECRET = process.env.JWT_SECRET;
+
 const app = express();
 
 // const port = 3010;
@@ -13,6 +17,24 @@ const app = express();
 app.use(express.json());
 
 app.use(cors());
+
+function autenticarToken(req, res, next) {
+  const authHeader = req.headers['authorization'];
+  const partes = authHeader ? authHeader.split(' ') : [];
+  const token = partes.length === 2 && partes[0] === 'Bearer' ? partes[1] : null;
+
+  if (!token) {
+    return res.status(401).json({ erro: 'Token não fornecido.' });
+  }
+
+  jwt.verify(token, JWT_SECRET, (err, payload) => {
+    if (err) {
+      return res.status(403).json({ erro: 'Token inválido ou expirado.' });
+    }
+    req.usuarioLogado = payload;
+    return next();
+  });
+}
 
 app.get('/api/swagger.json', (req, res) => {
   res.setHeader('Content-Type', 'application/json');
@@ -87,7 +109,7 @@ app.get('/api/docs', (req, res) => {
  *                   uf:
  *                     type: string
  */
-app.get('/api/infoUsuario', async (req, res) => {
+app.get('/api/infoUsuario', autenticarToken, async (req, res) => {
     try {
         const cn = await Conectar();
         const resultado = await cn
@@ -263,37 +285,49 @@ app.post('/api/cadPF', async (req, res) => {
  *         description: Erro interno no servidor
  */
 app.post("/api/login", async (req, res) => {
-    try {
-        const { username, password } = req.body;
+  try {
+    const { username, password } = req.body;
 
-        const cn = await Conectar();
-        const resultado = await cn.request()
-            .input('username', sql.VarChar(100), username)
-            .input('password', sql.VarChar(255), password)
-            .query(`
-                SELECT 
-                    u.id_usuario,
-                    u.nome AS nomePerfil,
-                    u.email
-                FROM dbo.USUARIO u
-                WHERE (u.email = @username OR u.cpf_cnpj = @username)
-                  AND u.senha = @password;
-            `);
-
-        const usuario = resultado.recordset[0];
-
-        if (!usuario) {
-            return res.status(401).json({ erro: 'Usuário ou senha inválidos.' });
-        }
-
-        return res.status(200).json({
-            mensagem: 'Login realizado com sucesso!',
-            usuario
-        });
-    } catch (e) {
-        console.error("Erro no login:", e.message);
-        return res.status(500).json({ erro: e.message });
+    if (!username || !password) {
+      return res.status(400).json({ erro: 'Informe usuário e senha.' });
     }
+
+    const cn = await Conectar();
+    const resultado = await cn.request()
+      .input('username', sql.VarChar(100), username)
+      .input('password', sql.VarChar(255), password)
+      .query(`
+        SELECT 
+          u.id_usuario,
+          u.nome AS nomePerfil,
+          u.email
+        FROM dbo.USUARIO u
+        WHERE (u.email = @username OR u.cpf_cnpj = @username)
+          AND u.senha = @password;
+      `);
+
+    const usuario = resultado.recordset[0];
+
+    if (!usuario) {
+      return res.status(401).json({ erro: 'Usuário ou senha inválidos.' });
+    }
+
+    const payload = {
+      id_usuario: usuario.id_usuario,
+      email: usuario.email
+    };
+
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '2h' });
+
+    return res.status(200).json({
+      mensagem: 'Login realizado com sucesso!',
+      token,
+      usuario
+    });
+  } catch (e) {
+    console.error("Erro no login:", e.message);
+    return res.status(500).json({ erro: e.message });
+  }
 });
 
 /**
@@ -315,7 +349,7 @@ app.post("/api/login", async (req, res) => {
  *       500:
  *         description: Erro ao buscar usuário
  */
-app.get("/api/usuarioSelecionado/:id", async (req, res) => {
+app.get("/api/usuarioSelecionado/:id", autenticarToken, async (req, res) => {
     try {
         const id = parseInt(req.params.id, 10);
 
@@ -373,7 +407,7 @@ app.get("/api/usuarioSelecionado/:id", async (req, res) => {
  *       500:
  *         description: Erro ao atualizar usuário
  */
-app.put("/api/atualizarUsuario/:id", async (req, res) => {
+app.put("/api/atualizarUsuario/:id", autenticarToken, async (req, res) => {
     try {
         await Conectar();
 
@@ -474,7 +508,7 @@ app.put("/api/atualizarUsuario/:id", async (req, res) => {
  *       500:
  *         description: Erro ao deletar usuário
  */
-app.delete("/api/deletarUsuario/:id", async (req, res) => {
+app.delete("/api/deletarUsuario/:id", autenticarToken, async (req, res) => {
     try {
         const id = parseInt(req.params.id, 10);
 
