@@ -3,7 +3,7 @@ import { CustomContainer } from "@/components/CustomContainer/CustomContainer";
 import { CustomInput } from "@/components/CustomInput/CustomInput";
 import style from './Cadastro.module.css';
 import { CustomInputView } from "@/components/CustomInputView/CustomInputView";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { CustomButton } from "@/components/CustomButton/CustomButton";
 import { CustomButtonNS } from "@/components/CustomButtonNS/CustomButtonNS";
 import { CustomCheckbox } from "@/components/CustomCheckbox/CustomCheckbox";
@@ -15,7 +15,7 @@ import { CustomSelect } from "@/components/CustomSelect/CustomSelect";
 
 
 
-export default function Cadastro() {
+function CadastroContent() {
 
     const [tipo, setTipo] = useState<'PF' | 'PJ'>('PF');
     const [cepInvalido, setCepInvalido] = useState(false);
@@ -446,4 +446,12 @@ export default function Cadastro() {
         </>
     );
 
+};
+
+export default function Cadastro(){
+    return (
+        <Suspense fallback={<div>Carregando...</div>}>
+            <CadastroContent />
+        </Suspense>
+    )
 }
