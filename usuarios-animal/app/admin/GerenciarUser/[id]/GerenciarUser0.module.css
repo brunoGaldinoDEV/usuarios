@@ -1,0 +1,102 @@
+.titulo{
+    text-align:center;
+    color:var(--cor-verde-petroleo);
+}
+.label{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+}
+.card{
+    padding:20px;
+}
+
+.topo{
+    display:flex;
+    gap:20px;
+}
+
+.foto{
+    width:140px;
+    height:140px;
+    object-fit:cover;
+}
+
+.dados{
+    flex:1;
+}
+
+.observacao{
+    text-align: center;
+    width:250px;
+}
+
+.textArea{
+    width:100%;
+    height:120px;
+}
+
+.bloco{
+    margin-top:20px;
+
+    border:1px solid #348888;
+
+    border-radius:10px;
+
+    padding:15px;
+
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+
+    width:220px;
+}
+
+.blocoGrande{
+    margin-top:20px;
+
+    border:1px solid #348888;
+
+    border-radius:10px;
+
+    padding:15px;
+}
+
+.gridPermissao{
+    
+    display:grid;
+    grid-template-columns:1fr 1fr;
+}
+
+.acoes{
+    margin-top:20px;
+    display:flex;
+    font-weight: bold;
+    gap:30px;
+
+    justify-content:space-between;
+    text-align: center;
+    
+}
+.LBacoe{
+    background-color: #348888;
+    padding: 10px 30px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    color: aliceblue;
+}
+
+.caixa{
+    width:100%;
+    height:100px;
+    margin-bottom:10px;
+}
+
+.footer{
+    margin-top:25px;
+
+    display:flex;
+
+    justify-content:space-between;
+}

@@ -1,0 +1,17 @@
+.title{
+    text-align: center;
+    color: #348888;
+    margin: 40px;
+}
+
+.subtitle{
+    text-align: center;
+    color: #348888;
+    margin: 20px;
+}
+
+.subtsubtitle{
+    color: #000000;
+    text-decoration: underline;
+    margin: 5px;
+}
