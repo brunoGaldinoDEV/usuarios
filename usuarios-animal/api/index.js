@@ -2,14 +2,69 @@ const express = require('express');
 
 const cors = require('cors');
 
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('./swagger');
+
 const { sql, Conectar } = require('./database');
 
 const app = express();
+
+// const port = 3010;
 
 app.use(express.json());
 
 app.use(cors());
 
+const CSS_URL = "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui.min.css";
+app.use(
+  '/api-docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec, {
+    customCssUrl: CSS_URL,
+    customJs: [
+      'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui-bundle.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui-standalone-preset.js',
+    ],
+  })
+);
+
+/**
+ * @swagger
+ * /api/infoUsuario:
+ *   get:
+ *     summary: Lista todos os usuários e seus endereços
+ *     tags: [Usuários]
+ *     responses:
+ *       200:
+ *         description: Lista de usuários retornada com sucesso
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id_usuario:
+ *                     type: integer
+ *                   nome:
+ *                     type: string
+ *                   email:
+ *                     type: string
+ *                   cep:
+ *                     type: string
+ *                   logradouro:
+ *                     type: string
+ *                   numero:
+ *                     type: string
+ *                   complemento:
+ *                     type: string
+ *                   bairro:
+ *                     type: string
+ *                   cidade:
+ *                     type: string
+ *                   uf:
+ *                     type: string
+ */
 app.get('/api/infoUsuario', async (req, res) => {
     try {
         const cn = await Conectar();
@@ -40,6 +95,31 @@ app.get('/api/infoUsuario', async (req, res) => {
     }
 })
 
+/**
+ * @swagger
+ * /api/cadPF:
+ *   post:
+ *     summary: Cadastra um novo usuário (Pessoa Física) e seu endereço
+ *     tags: [Usuários]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UsuarioCadastro'
+ *     responses:
+ *       201:
+ *         description: Usuário cadastrado com sucesso
+ *         content:
+ *           application/json:
+ *             example:
+ *               MS: CADASTRADO
+ *               campos:
+ *                 id_usuario: 1
+ *                 nome: João Silva
+ *       500:
+ *         description: Erro interno ao cadastrar usuário
+ */
 app.post('/api/cadPF', async (req, res) => {
     try {
         const nome = req.body.nome;
@@ -132,6 +212,25 @@ app.post('/api/cadPF', async (req, res) => {
     }
 })
 
+/**
+ * @swagger
+ * /api/usuarioSelecionado/{id}:
+ *   get:
+ *     summary: Busca os dados de perfil de um usuário específico pelo ID
+ *     tags: [Usuários]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID numérico do usuário
+ *     responses:
+ *       200:
+ *         description: Dados do usuário encontrado
+ *       500:
+ *         description: Erro no servidor ao buscar usuário
+ */
 app.get("/api/usuarioSelecionado/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id, 10);
@@ -163,6 +262,34 @@ app.get("/api/usuarioSelecionado/:id", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/login:
+ *   post:
+ *     summary: Autentica um usuário por e-mail ou CPF e senha
+ *     tags: [Autenticação]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/LoginRequest'
+ *     responses:
+ *       200:
+ *         description: Login realizado com sucesso
+ *         content:
+ *           application/json:
+ *             example:
+ *               mensagem: Login realizado com sucesso!
+ *               usuario:
+ *                 id_usuario: 1
+ *                 nomePerfil: João Silva
+ *                 email: joao@email.com
+ *       401:
+ *         description: Usuário ou senha inválidos
+ *       500:
+ *         description: Erro interno no servidor
+ */
 app.post("/api/login", async (req, res) => {
     try {
         const { username, password } = req.body;
@@ -197,6 +324,25 @@ app.post("/api/login", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/usuarioModoEdicao/{id}:
+ *   get:
+ *     summary: Retorna os dados completos do usuário para preenchimento de formulário de edição
+ *     tags: [Usuários]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID numérico do usuário
+ *     responses:
+ *       200:
+ *         description: Dados carregados com sucesso
+ *       500:
+ *         description: Erro ao buscar usuário
+ */
 app.get("/api/usuarioModoEdicao/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id, 10);
@@ -230,6 +376,31 @@ app.get("/api/usuarioModoEdicao/:id", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/atualizarUsuario/{id}:
+ *   put:
+ *     summary: Atualiza os dados cadastrais e o endereço de um usuário
+ *     tags: [Usuários]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID numérico do usuário
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UsuarioAtualizacao'
+ *     responses:
+ *       200:
+ *         description: Usuário atualizado com sucesso
+ *       500:
+ *         description: Erro ao atualizar usuário
+ */
 app.put("/api/atualizarUsuario/:id", async (req, res) => {
     try {
         await Conectar();
@@ -305,6 +476,32 @@ app.put("/api/atualizarUsuario/:id", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/deletarUsuario/{id}:
+ *   delete:
+ *     summary: Remove o endereço e o cadastro de um usuário pelo ID
+ *     tags: [Usuários]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID numérico do usuário
+ *     responses:
+ *       200:
+ *         description: Usuário deletado com sucesso
+ *         content:
+ *           application/json:
+ *             example:
+ *               mensagem: Deletado com sucesso!
+ *               id: 1
+ *       404:
+ *         description: Nenhum usuário encontrado com o ID informado
+ *       500:
+ *         description: Erro ao deletar usuário
+ */
 app.delete("/api/deletarUsuario/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id, 10);
@@ -336,8 +533,8 @@ app.delete("/api/deletarUsuario/:id", async (req, res) => {
 });
 
 
-/* app.listen(port, () => {
-    console.log(`servidor http://localhost:${port}`);
-}) */
+// app.listen(port, () => {
+//     console.log(`servidor http://localhost:${port}`);
+// })
 
 module.exports = app;

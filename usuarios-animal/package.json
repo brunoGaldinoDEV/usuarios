@@ -19,6 +19,8 @@
     "react-dom": "19.2.4",
     "react-imask": "^7.6.1",
     "react-number-format": "^5.4.5",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1",
     "yup": "^1.7.1"
   },
   "devDependencies": {
