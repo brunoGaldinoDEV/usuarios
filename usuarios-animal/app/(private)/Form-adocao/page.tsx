@@ -3,19 +3,19 @@
 import { CustomContainer } from "@/components/CustomContainer/CustomContainer";
 import { CustomInput } from "@/components/CustomInput/CustomInput";
 import { CustomButton } from "@/components/CustomButton/CustomButton";
-import { CustomSelect } from "@/components/CustomSelect/CustomSelect";
+import { CustomRadio } from "@/components/CustomRadio/CustomRadio";
+import { CustomTextArea } from "@/components/CustomTextArea/CustomTextArea";
 import style from './Form_Adocao.module.css';
 
 import { useFormik, FormikProvider } from "formik";
 import * as Yup from "yup";
-import { CustomTextArea } from "@/components/CustomTextArea/CustomTextArea";
 import { useState } from "react";
 
 export default function Form_Adocao() {
   interface IValidacao {
-      show ?: boolean;
-      message ?: string;
-      variante ?: "success" | "error";
+    show?: boolean;
+    message?: string;
+    variante?: "success" | "error";
   }
 
   interface IFormAdocaoForm {
@@ -35,23 +35,15 @@ export default function Form_Adocao() {
   }
 
   const FormAdocaoSchema = Yup.object({
-    Adotou: Yup.string()
-    .required("Campo obrigatório!"),
-
-    PossuiAnimais: Yup.string()
-    .required("Campo obrigatório!"),
-
-    PossuiCriancas: Yup.string()
-    .required("Campo obrigatório!"),
-
-    Renda_Familiar: Yup.string()
-    .required("Campo obrigatório!"),
-
-    complemento: Yup.string()
-    .required("Campo obrigatório!")
+    Adotou: Yup.string().required("Campo obrigatório!"),
+    PossuiAnimais: Yup.string().required("Campo obrigatório!"),
+    PossuiCriancas: Yup.string().required("Campo obrigatório!"),
+    Renda_Familiar: Yup.string().required("Campo obrigatório!"),
+    complemento: Yup.string().required("Campo obrigatório!"),
   });
 
   const [validacao, setValidacao] = useState<IValidacao>();
+
   const formik = useFormik<IFormAdocaoForm>({
     initialValues: {
       Adotou: "",
@@ -66,18 +58,19 @@ export default function Form_Adocao() {
       QND_Pessoas: 0,
 
       Renda_Familiar: "",
-      complemento: ""
+      complemento: "",
     },
 
     validationSchema: FormAdocaoSchema,
 
     onSubmit: (values) => {
-    }
+      console.log(values);
+    },
   });
 
   const opcoesSimNao = [
     { id: "1", value: "Sim", label: "Sim" },
-    { id: "2", value: "Nao", label: "Não" }
+    { id: "2", value: "Nao", label: "Não" },
   ];
 
   return (
@@ -86,8 +79,7 @@ export default function Form_Adocao() {
         <h1 className={style.title_cad}>Formulário de Adoção</h1>
 
         <CustomContainer>
-          
-          <CustomSelect
+          <CustomRadio
             label="Já adotou algum animal anteriormente?"
             options={opcoesSimNao}
             name="Adotou"
@@ -97,7 +89,7 @@ export default function Form_Adocao() {
           />
 
           {formik.values.Adotou === "Sim" && (
-            <div style={{width: "40%"}}>
+            <div style={{ width: "40%" }}>
               <CustomInput
                 type="number"
                 label="Informe a quantidade:"
@@ -109,7 +101,7 @@ export default function Form_Adocao() {
             </div>
           )}
 
-          <CustomSelect
+          <CustomRadio
             label="Você possui outros animais de estimação?"
             options={opcoesSimNao}
             name="PossuiAnimais"
@@ -119,7 +111,7 @@ export default function Form_Adocao() {
           />
 
           {formik.values.PossuiAnimais === "Sim" && (
-            <div style={{width: "40%"}}>
+            <div style={{ width: "40%" }}>
               <CustomInput
                 type="number"
                 label="Informe a quantidade:"
@@ -131,17 +123,17 @@ export default function Form_Adocao() {
             </div>
           )}
 
-          <CustomSelect
+          <CustomRadio
             label="Possui crianças em casa?"
             options={opcoesSimNao}
             name="PossuiCriancas"
             change={formik.handleChange}
-            value={formik.values.PossuiAnimais}
-            error={formik.errors.PossuiAnimais}
+            value={formik.values.PossuiCriancas}
+            error={formik.errors.PossuiCriancas}
           />
 
           {formik.values.PossuiCriancas === "Sim" && (
-            <div style={{width: "40%"}}>
+            <div style={{ width: "40%" }}>
               <CustomInput
                 type="number"
                 label="Informe a quantidade:"
@@ -161,8 +153,8 @@ export default function Form_Adocao() {
             value={formik.values.QND_Pessoas}
             error={formik.errors.QND_Pessoas}
           />
-               
-          <CustomInput 
+
+          <CustomInput
             label="Informe a sua renda familiar"
             type="number"
             name="Renda_Familiar"
@@ -171,18 +163,14 @@ export default function Form_Adocao() {
             error={formik.errors.Renda_Familiar}
           />
 
-          <CustomTextArea 
+          <CustomTextArea
             label="Escreva sobre o motivo da adoção!!"
-            value=""
+            value={formik.values.complemento}
             name="complemento"
             change={formik.handleChange}
           />
 
-          <CustomButton
-            title="Enviar"
-            type="submit"
-          />
-
+          <CustomButton title="Enviar" type="submit" />
         </CustomContainer>
       </form>
     </FormikProvider>
