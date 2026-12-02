@@ -109,46 +109,46 @@ app.get('/api/docs', (req, res) => {
 });
 
 /**
-- @swagger
-- /api/infoUsuario:
--   get:
--     summary: Lista todos os usuários e seus endereços
--     tags: [Usuários]
--     responses:
--       200:
--         description: Lista de usuários retornada com sucesso
--         content:
--           application/json:
--             schema:
--               type: array
--               items:
--                 type: object
--                 properties:
--                   id_usuario:
--                     type: string
--                     description: ID criptografado do usuário
--                   nome:
--                     type: string
--                   email:
--                     type: string
--                   cep:
--                     type: string
--                   logradouro:
--                     type: string
--                   numero:
--                     type: string
--                   complemento:
--                     type: string
--                   bairro:
--                     type: string
--                   cidade:
--                     type: string
--                   uf:
--                     type: string
--       401:
--         description: Token não fornecido
--       403:
--         description: Token inválido ou expirado
+* @swagger
+* /api/infoUsuario:
+*   get:
+*     summary: Lista todos os usuários e seus endereços
+*     tags: [Usuários]
+*     responses:
+*       200:
+*         description: Lista de usuários retornada com sucesso
+*         content:
+*           application/json:
+*             schema:
+*               type: array
+*               items:
+*                 type: object
+*                 properties:
+*                   id_usuario:
+*                     type: string
+*                     description: ID criptografado do usuário
+*                   nome:
+*                     type: string
+*                   email:
+*                     type: string
+*                   cep:
+*                     type: string
+*                   logradouro:
+*                     type: string
+*                   numero:
+*                     type: string
+*                   complemento:
+*                     type: string
+*                   bairro:
+*                     type: string
+*                   cidade:
+*                     type: string
+*                   uf:
+*                     type: string
+*       401:
+*         description: Token não fornecido
+*       403:
+*         description: Token inválido ou expirado
  */
 app.get('/api/infoUsuario', autenticarToken, async (req, res) => {
     try {
@@ -185,33 +185,33 @@ app.get('/api/infoUsuario', autenticarToken, async (req, res) => {
 })
 
 /**
-- @swagger
-- /api/cadPF:
--   post:
--     summary: Cadastra um novo usuário (Pessoa Física) e seu endereço
--     tags: [Usuários]
--     requestBody:
--       required: true
--       content:
--         application/json:
--           schema:
--             $ref: '#/components/schemas/UsuarioCadastro'
--     responses:
--       201:
--         description: Usuário cadastrado com sucesso
--         content:
--           application/json:
--             example:
--               MS: CADASTRADO
--               campos:
--                 id_usuario: 1
--                 nome: João Silva
--                 email: joao@email.com
--                 telefone: "15999999999"
--                 cpf_cnpj: "123.456.789-00"
--                 data_nasc: "2000-01-01T00:00:00.000Z"
--       500:
--         description: Erro interno ao cadastrar usuário
+* @swagger
+* /api/cadPF:
+*   post:
+*     summary: Cadastra um novo usuário (Pessoa Física) e seu endereço
+*     tags: [Usuários]
+*     requestBody:
+*       required: true
+*       content:
+*         application/json:
+*           schema:
+*             $ref: '#/components/schemas/UsuarioCadastro'
+*     responses:
+*       201:
+*         description: Usuário cadastrado com sucesso
+*         content:
+*           application/json:
+*             example:
+*               MS: CADASTRADO
+*               campos:
+*                 id_usuario: 1
+*                 nome: João Silva
+*                 email: joao@email.com
+*                 telefone: "15999999999"
+*                 cpf_cnpj: "123.456.789-00"
+*                 data_nasc: "2000-01-01T00:00:00.000Z"
+*       500:
+*         description: Erro interno ao cadastrar usuário
  */
 app.post('/api/cadPF', async (req, res) => {
     try {
@@ -320,35 +320,35 @@ app.post('/api/cadPF', async (req, res) => {
 })
 
 /**
-- @swagger
-- /api/login:
--   post:
--     summary: Autentica um usuário por e-mail ou CPF e senha
--     tags: [Autenticação]
--     requestBody:
--       required: true
--       content:
--         application/json:
--           schema:
--             $ref: '#/components/schemas/LoginRequest'
--     responses:
--       200:
--         description: Login realizado com sucesso
--         content:
--           application/json:
--             example:
--               mensagem: Login realizado com sucesso!
--               token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
--               usuario:
--                 id_usuario: "xYz123AbC456Def789Ghi"
--                 nomePerfil: João Silva
--                 email: joao@email.com
--       400:
--         description: Usuário ou senha não informados
--       401:
--         description: Usuário ou senha inválidos
--       500:
--         description: Erro interno no servidor
+* @swagger
+* /api/login:
+*   post:
+*     summary: Autentica um usuário por e-mail ou CPF e senha
+*     tags: [Autenticação]
+*     requestBody:
+*       required: true
+*       content:
+*         application/json:
+*           schema:
+*             $ref: '#/components/schemas/LoginRequest'
+*     responses:
+*       200:
+*         description: Login realizado com sucesso
+*         content:
+*           application/json:
+*             example:
+*               mensagem: Login realizado com sucesso!
+*               token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+*               usuario:
+*                 id_usuario: "xYz123AbC456Def789Ghi"
+*                 nomePerfil: João Silva
+*                 email: joao@email.com
+*       400:
+*         description: Usuário ou senha não informados
+*       401:
+*         description: Usuário ou senha inválidos
+*       500:
+*         description: Erro interno no servidor
  */
 app.post("/api/login", async (req, res) => {
     try {
@@ -407,29 +407,29 @@ app.post("/api/login", async (req, res) => {
 });
 
 /**
-- @swagger
-- /api/usuarioSelecionado/{id}:
--   get:
--     summary: Retorna os dados completos do usuário para preenchimento de formulário de edição
--     tags: [Usuários]
--     parameters:
--       - in: path
--         name: id
--         required: true
--         schema:
--           type: string
--         description: ID criptografado do usuário
--     responses:
--       200:
--         description: Dados carregados com sucesso
--       400:
--         description: ID de usuário inválido
--       401:
--         description: Token não fornecido
--       403:
--         description: Token inválido ou expirado
--       500:
--         description: Erro ao buscar usuário
+* @swagger
+* /api/usuarioSelecionado/{id}:
+*   get:
+*     summary: Retorna os dados completos do usuário para preenchimento de formulário de edição
+*     tags: [Usuários]
+*     parameters:
+*       - in: path
+*         name: id
+*         required: true
+*         schema:
+*           type: string
+*         description: ID criptografado do usuário
+*     responses:
+*       200:
+*         description: Dados carregados com sucesso
+*       400:
+*         description: ID de usuário inválido
+*       401:
+*         description: Token não fornecido
+*       403:
+*         description: Token inválido ou expirado
+*       500:
+*         description: Erro ao buscar usuário
  */
 app.get("/api/usuarioSelecionado/:id", autenticarToken, async (req, res) => {
     try {
@@ -469,42 +469,42 @@ app.get("/api/usuarioSelecionado/:id", autenticarToken, async (req, res) => {
 });
 
 /**
-- @swagger
-- /api/atualizarUsuario/{id}:
--   put:
--     summary: Atualiza os dados cadastrais e o endereço de um usuário
--     tags: [Usuários]
--     parameters:
--       - in: path
--         name: id
--         required: true
--         schema:
--           type: string
--         description: ID criptografado do usuário
--     requestBody:
--       required: true
--       content:
--         application/json:
--           schema:
--             $ref: '#/components/schemas/UsuarioAtualizacao'
--     responses:
--       200:
--         description: Usuário atualizado com sucesso
--         content:
--           application/json:
--             example:
--               campos:
--                 id_usuario: "xYz123AbC456Def789Ghi"
--                 nomePerfil: João Silva
--                 email: joao@email.com
--       400:
--         description: ID de usuário inválido
--       401:
--         description: Token não fornecido
--       403:
--         description: Token inválido ou expirado
--       500:
--         description: Erro ao atualizar usuário
+* @swagger
+* /api/atualizarUsuario/{id}:
+*   put:
+*     summary: Atualiza os dados cadastrais e o endereço de um usuário
+*     tags: [Usuários]
+*     parameters:
+*       - in: path
+*         name: id
+*         required: true
+*         schema:
+*           type: string
+*         description: ID criptografado do usuário
+*     requestBody:
+*       required: true
+*       content:
+*         application/json:
+*           schema:
+*             $ref: '#/components/schemas/UsuarioAtualizacao'
+*     responses:
+*       200:
+*         description: Usuário atualizado com sucesso
+*         content:
+*           application/json:
+*             example:
+*               campos:
+*                 id_usuario: "xYz123AbC456Def789Ghi"
+*                 nomePerfil: João Silva
+*                 email: joao@email.com
+*       400:
+*         description: ID de usuário inválido
+*       401:
+*         description: Token não fornecido
+*       403:
+*         description: Token inválido ou expirado
+*       500:
+*         description: Erro ao atualizar usuário
  */
 app.put("/api/atualizarUsuario/:id", autenticarToken, async (req, res) => {
     try {
@@ -563,36 +563,36 @@ app.put("/api/atualizarUsuario/:id", autenticarToken, async (req, res) => {
 });
 
 /**
-- @swagger
-- /api/deletarUsuario/{id}:
--   delete:
--     summary: Remove o endereço e o cadastro de um usuário pelo ID
--     tags: [Usuários]
--     parameters:
--       - in: path
--         name: id
--         required: true
--         schema:
--           type: string
--         description: ID criptografado do usuário
--     responses:
--       200:
--         description: Usuário deletado com sucesso
--         content:
--           application/json:
--             example:
--               mensagem: Deletado com sucesso!
--               id: "xYz123AbC456Def789Ghi"
--       400:
--         description: ID de usuário inválido
--       401:
--         description: Token não fornecido
--       403:
--         description: Token inválido ou expirado
--       404:
--         description: Nenhum usuário encontrado com o ID informado
--       500:
--         description: Erro ao deletar usuário
+* @swagger
+* /api/deletarUsuario/{id}:
+*   delete:
+*     summary: Remove o endereço e o cadastro de um usuário pelo ID
+*     tags: [Usuários]
+*     parameters:
+*       - in: path
+*         name: id
+*         required: true
+*         schema:
+*           type: string
+*         description: ID criptografado do usuário
+*     responses:
+*       200:
+*         description: Usuário deletado com sucesso
+*         content:
+*           application/json:
+*             example:
+*               mensagem: Deletado com sucesso!
+*               id: "xYz123AbC456Def789Ghi"
+*       400:
+*         description: ID de usuário inválido
+*       401:
+*         description: Token não fornecido
+*       403:
+*         description: Token inválido ou expirado
+*       404:
+*         description: Nenhum usuário encontrado com o ID informado
+*       500:
+*         description: Erro ao deletar usuário
  */
 app.delete("/api/deletarUsuario/:id", autenticarToken, async (req, res) => {
     try {
