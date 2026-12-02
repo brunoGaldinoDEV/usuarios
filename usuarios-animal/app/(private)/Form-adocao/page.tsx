@@ -10,6 +10,7 @@ import style from './Form_Adocao.module.css';
 import { useFormik, FormikProvider } from "formik";
 import * as Yup from "yup";
 import { useState } from "react";
+import { useRouter } from "next/router";
 
 export default function Form_Adocao() {
   
@@ -17,6 +18,8 @@ export default function Form_Adocao() {
 
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
+
+  const router = useRouter();
   
   interface IValidacao {
     show?: boolean;
@@ -280,7 +283,7 @@ const formik = useFormik<IFormAdocaoForm>({
                         </div>
                     )}
 
-          <CustomButton title="Enviar" type="submit" />
+          <CustomButton title="Enviar" type="submit" onClick={() => {router.push('/Conta')}} />
         </CustomContainer>
       </form>
     </FormikProvider>

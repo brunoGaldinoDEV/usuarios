@@ -10,11 +10,14 @@ import { FormikProvider, useFormik } from "formik";
 import style from "./Form_FestaPijama.module.css";
 import * as Yup from 'yup';
 import { useState } from "react";
+import { useRouter } from "next/router";
 
 export default function Form_Festa_Pijama() {
 
     const [loading, setLoading] = useState(false);
     const [showModal, setShowModal] = useState(false);
+
+    const router = useRouter();
 
     const festaPijamaFormSchema = Yup.object({
         residencia: Yup.string().required("Campo obrigatório!"),
@@ -430,7 +433,7 @@ export default function Form_Festa_Pijama() {
                         </div>
                     )}
 
-                    <CustomButton title="Enviar" type="submit" />
+                    <CustomButton title="Enviar" type="submit" onClick={() => {router.push('/Conta')}} />
                 </CustomContainer>
             </form>
         </FormikProvider>
