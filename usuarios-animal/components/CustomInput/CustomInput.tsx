@@ -54,7 +54,7 @@ export const CustomInput = (props: CustomInputProps) => {
                     : undefined
                     } 
                 readOnly={readOnly !== undefined ? readOnly : form}
-                min={type === "number" ? 0 : undefined}/>
+                min={0}/>
                 <Form.Control.Feedback type='invalid'>
                     { error }
                 </Form.Control.Feedback>
