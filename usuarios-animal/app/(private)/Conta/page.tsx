@@ -73,7 +73,23 @@ export default function Conta() {
 
     const carregarUsuario = async (idUsuario: number) => {
         try {
-            const url = await fetch(`/api/usuarioSelecionado/${idUsuario}`);
+            const token = localStorage.getItem("token");
+
+            const url = await fetch(`/api/usuarioSelecionado/${idUsuario}`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+
+            if (url.status === 401 || url.status === 403) {
+                localStorage.removeItem("token");
+                localStorage.removeItem("usuarioLogado");
+                router.push("/");
+                return;
+            };
+
             const info = await url.json();
 
             if (url.ok && info.usuario && info.usuario.length > 0) {
@@ -102,8 +118,12 @@ export default function Conta() {
     const excluirUsuario = async (idUsuario: string | number) => {
         try {
             setExcluindo(true);
+            const token = localStorage.getItem("token");
             const response = await fetch(`/api/deletarUsuario/${idUsuario}`, {
                 method: 'DELETE',
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
             });
 
             const data = await response.json();
@@ -114,6 +134,7 @@ export default function Conta() {
             }
 
             setExcluirUser(false);
+            localStorage.removeItem("token");
             localStorage.removeItem("usuarioLogado");
             alert(data.mensagem || 'Conta excluída com sucesso!');
             router.push("/");
@@ -128,8 +149,9 @@ export default function Conta() {
 
     useEffect(() => {
         const usuarioSalvo = localStorage.getItem("usuarioLogado");
+        const token = localStorage.getItem("token");
 
-        if (!usuarioSalvo || usuarioSalvo === "undefined") {
+        if (!usuarioSalvo || usuarioSalvo === "undefined" || !token) {
             router.push("/");
             return;
         }
@@ -296,7 +318,11 @@ export default function Conta() {
                                 title="Sair"
                                 type="button"
                                 name="sairConta"
-                                onClick={() => router.push('/')}
+                                onClick={() => {
+                                    localStorage.removeItem("token");
+                                    localStorage.removeItem("usuarioLogado");
+                                    router.push('/');
+                                }}
                             />
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
