@@ -15,3 +15,37 @@
     text-decoration: underline;
     margin: 5px;
 }
+
+.row_group {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+}
+
+.col_flex {
+  flex: 1;
+}
+
+.col_half {
+  width: 45%;
+  min-width: 220px;
+}
+
+.col_small {
+  width: 30%;
+  min-width: 160px;
+}
+
+@media (max-width: 768px) {
+  .row_group {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .col_flex,
+  .col_half,
+  .col_small {
+    width: 100%;
+  }
+}

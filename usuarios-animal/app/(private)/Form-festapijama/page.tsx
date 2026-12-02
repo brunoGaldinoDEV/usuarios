@@ -1,89 +1,101 @@
 'use client';
+
 import { CustomContainer } from "@/components/CustomContainer/CustomContainer";
 import { CustomInput } from "@/components/CustomInput/CustomInput";
-import { CustomSelect } from "@/components/CustomSelect/CustomSelect";
-import { FormikProvider, useFormik } from "formik";
-import style from "./Form_FestaPijama.module.css";
-import * as Yup from 'yup';
-import { Col, Container, Row } from "react-bootstrap";
+import { CustomRadio } from "@/components/CustomRadio/CustomRadio";
 import { CustomButton } from "@/components/CustomButton/CustomButton";
 import { CustomInputFile } from "@/components/CustomInputFile/CustomInputFile";
 import { CustomCheckbox } from "@/components/CustomCheckbox/CustomCheckbox";
+import { FormikProvider, useFormik } from "formik";
+import style from "./Form_FestaPijama.module.css";
+import * as Yup from 'yup';
 
-export default function Form_Festa_Pijama(){
-
+export default function Form_Festa_Pijama() {
 
     const festaPijamaFormSchema = Yup.object({
         residencia: Yup.string()
-        .required("Campo obrigatório!"),
+            .required("Campo obrigatório!"),
         residMuroTela: Yup.string()
-        .required("Campo obrigatório!"),
+            .required("Campo obrigatório!"),
         espacoExterno: Yup.string()
-        .required("Campo obrigatório!"),
+            .required("Campo obrigatório!"),
         outrasPessoas: Yup.string()
-        .required("Campo obrigatório!"),
+            .required("Campo obrigatório!"),
         todosDeAcordo: Yup.string()
-        .required("Campo obrigatório!"),
+            .required("Campo obrigatório!"),
         criancaEmCasa: Yup.string()
-        .required("Campo obrigatório!"),
+            .required("Campo obrigatório!"),
         idadeCriancas: Yup.string()
-        .required("Campo obrigatório!")
-        .min(1, "Mínimo de 1 caractere!")
-        .max(50, "Máximo de 50 caracteres!"),
+            .required("Campo obrigatório!")
+            .min(1, "Mínimo de 1 caractere!")
+            .max(50, "Máximo de 50 caracteres!"),
         animalEmCasa: Yup.string()
-        .required("Campo obrigatório!"),
+            .required("Campo obrigatório!"),
         qtdAnimais: Yup.number()
-        .required("Campo obrigatório!"),
+            .required("Campo obrigatório!"),
         especie: Yup.string()
-        .required("Campo obrigatório!")
-        .min(2, "Mínimo de 2 caracteres")
-        .max(100, "Máximo de 100 caracteres"),
+            .required("Campo obrigatório!")
+            .min(2, "Mínimo de 2 caracteres")
+            .max(100, "Máximo de 100 caracteres"),
         vacinadoCastradoAnimal: Yup.string()
-        .required("Campo obrigatório!")
-        .min(5, "Mínimo de 5 caracteres")
-        .max(100, "Máximo de 100 caracteres"),
+            .required("Campo obrigatório!")
+            .min(5, "Mínimo de 5 caracteres")
+            .max(100, "Máximo de 100 caracteres"),
         experienciaAnimalResgatado: Yup.string()
-        .required("Campo obrigatório!"),
+            .required("Campo obrigatório!"),
         perfilAnimalHospedar: Yup.string()
-        .required("Campo obrigatório!"),
+            .required("Campo obrigatório!"),
         tempoSozinho: Yup.string()
-        .required("Campo obrigatório!"),
+            .required("Campo obrigatório!"),
+    });
 
-    }) 
-
-    interface IFestaPijama{        
-        residencia?: string;
-        residMuroTela?: string;
-        espacoExterno?: string;
-        outrasPessoas?: string;
-        todosDeAcordo?: string;
-        criancaEmCasa?: string;
-        idadeCriancas?: string;
-        animalEmCasa?: string;
-        qtdAnimais?: number;
-        especie?: string;
-        vacinadoCastradoAnimal?: string;
-        experienciaAnimalResgatado?: string;
-        perfilAnimalHospedar?: string;
-        tempoSozinho?: string;
-
+    interface IFestaPijama {
+        residencia: string;
+        residMuroTela: string;
+        espacoExterno: string;
+        outrasPessoas: string;
+        todosDeAcordo: string;
+        criancaEmCasa: string;
+        idadeCriancas: string;
+        animalEmCasa: string;
+        qtdAnimais: number | string;
+        especie: string;
+        vacinadoCastradoAnimal: string;
+        experienciaAnimalResgatado: string;
+        perfilAnimalHospedar: string;
+        tempoSozinho: string;
     }
 
     const formik = useFormik<IFestaPijama>({
-        initialValues: {},
+        initialValues: {
+            residencia: "",
+            residMuroTela: "",
+            espacoExterno: "",
+            outrasPessoas: "",
+            todosDeAcordo: "",
+            criancaEmCasa: "",
+            idadeCriancas: "",
+            animalEmCasa: "",
+            qtdAnimais: "",
+            especie: "",
+            vacinadoCastradoAnimal: "",
+            experienciaAnimalResgatado: "",
+            perfilAnimalHospedar: "",
+            tempoSozinho: "",
+        },
 
         validationSchema: festaPijamaFormSchema,
 
-        onSubmit: () => {
-
+        onSubmit: (values) => {
+            console.log(values);
         }
-    })
+    });
 
     const opcoesResid = [
-        {id: "1", value: "Casa", label: "Casa"},
-        {id: "2", value: "Apartamento", label: "Apartamento"},
-        {id: "3", value: "Chácara", label: "Chácara"},
-    ]
+        { id: "1", value: "Casa", label: "Casa" },
+        { id: "2", value: "Apartamento", label: "Apartamento" },
+        { id: "3", value: "Chácara", label: "Chácara" },
+    ];
 
     const opcoesSimNao = [
         { id: "1", value: "Sim", label: "Sim" },
@@ -91,202 +103,240 @@ export default function Form_Festa_Pijama(){
     ];
 
     const opcoesPerfilAnimalHospedar = [
-        {id: "1", value: "caoPequenoPorte", label: "Cão de pequeno porte"},
-        {id: "2", value: "caoMediOGrandePorte", label: "Cão de médio/grande porte"},
-        {id: "3", value: "gato", label: "Gato"},
-        {id: "4", value: "animalIdosoNecessidadeEspecial", label: "Animais idosos ou com necessidades especiais"},
-    ]
+        { id: "1", value: "caoPequenoPorte", label: "Cão de pequeno porte" },
+        { id: "2", value: "caoMediOGrandePorte", label: "Cão de médio/grande porte" },
+        { id: "3", value: "gato", label: "Gato" },
+        { id: "4", value: "animalIdosoNecessidadeEspecial", label: "Animais idosos ou com necessidades especiais" },
+    ];
 
-    return(
+    return (
         <FormikProvider value={formik}>
-            <h1 className={style.title}>Formulário de Festa do Pijama</h1>
-            <CustomContainer>
-                <div>
-                    <h3 className={style.subtitle}>Informações da Residência</h3>
+            <form onSubmit={formik.handleSubmit}>
+                <h1 className={style.title}>Formulário de Festa do Pijama</h1>
+                <CustomContainer>
+                    <div>
+                        <h3 className={style.subtitle}>Informações da Residência</h3>
 
-                    <CustomSelect
-                        label="Tipo de residência"
-                        name="residencia"
-                        value={formik.values.residencia}
-                        options={opcoesResid}
-                        change={formik.handleChange}
-                        error={formik.errors.residencia} />
-                    
-                    <CustomSelect
-                        label="A residência possui muros ou telas de proteção?"
-                        name="residMuroTela"
-                        value={formik.values.residMuroTela}
-                        options={opcoesSimNao}
-                        change={formik.handleChange}
-                        error={formik.errors.residMuroTela} />
-                    
-                    <CustomSelect
-                        label="Há espaço externo cercado?"
-                        name="espacoExterno"
-                        value={formik.values.espacoExterno}
-                        options={opcoesSimNao}
-                        change={formik.handleChange}
-                        error={formik.errors.espacoExterno} />
-                    
-                    <CustomSelect
-                        label="Mora com outras pessoas?"
-                        name="outrasPessoas"
-                        value={formik.values.outrasPessoas}
-                        options={opcoesSimNao}
-                        change={formik.handleChange}
-                        error={formik.errors.outrasPessoas} />
-                    {formik.values.outrasPessoas === "Sim" && (
-                        <div style={{width: "50%"}}>
-                            <CustomSelect
-                                label="Todos estão de acordo com a hospedagem temporária?"
-                                name="todosDeAcordo"
-                                value={formik.values.todosDeAcordo}
-                                options={opcoesSimNao}
-                                change={formik.handleChange}
-                                error={formik.errors.todosDeAcordo} />
-                        </div>
-                    )}
-                    <CustomSelect
-                        label="Possui crianças em casa?"
-                        name="criancaEmCasa"
-                        value={formik.values.criancaEmCasa}
-                        options={opcoesSimNao}
-                        change={formik.handleChange}
-                        error={formik.errors.criancaEmCasa}
-                    />
-                    {formik.values.criancaEmCasa === "Sim" && (
-                        <div style={{width: "50%"}}>
-                            <CustomInput
-                            label="Informe a idade"
-                            type="text"
-                            name="idadeCriancas"
-                            value={formik.values.idadeCriancas}
+                        <CustomRadio
+                            label="Tipo de residência"
+                            name="residencia"
+                            value={formik.values.residencia}
+                            options={opcoesResid}
                             change={formik.handleChange}
-                            error={formik.errors.idadeCriancas}
-                            />
-                        </div>
-                    )}
-                </div> 
-                
-                <div>
-                    <h3 className={style.subtitle}>Experiência e Perfil do Hospedeiro</h3>
-                    
-                    <CustomSelect
-                        label="Possui animais de estimação atualmente?"
-                        name="animalEmCasa"
-                        value={formik.values.animalEmCasa}
-                        options={opcoesSimNao}
-                        change={formik.handleChange}
-                        error={formik.errors.animalEmCasa}
-                    />
-                    {formik.values.animalEmCasa === "Sim" && (
-                        <div style={{width: "50%"}}>
-                            <CustomInput
-                                label="Quantos?"
-                                type="number"
-                                name="qtdAnimais"
-                                value={formik.values.qtdAnimais}
-                                change={formik.handleChange}
-                                error={formik.errors.qtdAnimais}
-                            />
-                            <CustomInput
-                                label="Informe a espécie"
-                                type="text"
-                                name="especie"
-                                value={formik.values.especie}
-                                change={formik.handleChange}
-                                error={formik.errors.especie}
-                            />
-                            <CustomInput
-                                label="Estão vacinados e castrados?"
-                                type="text"
-                                name="vacinadoCastradoAnimal"
-                                value={formik.values.vacinadoCastradoAnimal}
-                                change={formik.handleChange}
-                                error={formik.errors.vacinadoCastradoAnimal}
-                            />
-                            
-                            
-                        </div>
-                    )}
-                    <CustomSelect
-                        label="Possui experiência com cães ou gatos resgatados?"
-                        name="experienciaAnimalResgatado"
-                        value={formik.values.experienciaAnimalResgatado}
-                        options={opcoesSimNao}
-                        change={formik.handleChange}
-                        error={formik.errors.experienciaAnimalResgatado} />
-                    
-                    <CustomSelect
-                        label="Qual o perfil de animal você tem preferência em hospedar?  "
-                        name="perfilAnimalHospedar"
-                        value={formik.values.perfilAnimalHospedar}
-                        options={opcoesPerfilAnimalHospedar}
-                        change={formik.handleChange}
-                        error={formik.errors.perfilAnimalHospedar} />
-
-                    <CustomInput
-                        label="Quanto tempo, em média, o animal ficará sozinho em casa por dia? "
-                        type="text"
-                        name="tempoSozinho"
-                        value={formik.values.tempoSozinho}
-                        change={formik.handleChange}
-                        error={formik.errors.tempoSozinho}
+                            error={formik.errors.residencia}
                         />
-                </div>
 
-                <div>
-                    <h3 className={style.subtitle}>Upload de Documentação</h3>
+                        <CustomRadio
+                            label="A residência possui muros ou telas de proteção?"
+                            name="residMuroTela"
+                            value={formik.values.residMuroTela}
+                            options={opcoesSimNao}
+                            change={formik.handleChange}
+                            error={formik.errors.residMuroTela}
+                        />
 
-                    <div style={{
-                            display: "flex", 
-                            flexDirection: "column", 
-                            backgroundColor: "#348888a8", 
-                            padding: "10px", 
-                            borderRadius: "20px", 
+                        <CustomRadio
+                            label="Há espaço externo cercado?"
+                            name="espacoExterno"
+                            value={formik.values.espacoExterno}
+                            options={opcoesSimNao}
+                            change={formik.handleChange}
+                            error={formik.errors.espacoExterno}
+                        />
+
+                        {/* Mora com outras pessoas + Todos de acordo ao lado */}
+                        <div className={style.row_group}>
+                            <div className={style.col_flex}>
+                                <CustomRadio
+                                    label="Mora com outras pessoas?"
+                                    name="outrasPessoas"
+                                    value={formik.values.outrasPessoas}
+                                    options={opcoesSimNao}
+                                    change={formik.handleChange}
+                                    error={formik.errors.outrasPessoas}
+                                />
+                            </div>
+
+                            {formik.values.outrasPessoas === "Sim" && (
+                                <div className={style.col_half}>
+                                    <CustomRadio
+                                        label="Todos estão de acordo com a hospedagem temporária?"
+                                        name="todosDeAcordo"
+                                        value={formik.values.todosDeAcordo}
+                                        options={opcoesSimNao}
+                                        change={formik.handleChange}
+                                        error={formik.errors.todosDeAcordo}
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Possui crianças + Idade ao lado */}
+                        <div className={style.row_group}>
+                            <div className={style.col_flex}>
+                                <CustomRadio
+                                    label="Possui crianças em casa?"
+                                    name="criancaEmCasa"
+                                    value={formik.values.criancaEmCasa}
+                                    options={opcoesSimNao}
+                                    change={formik.handleChange}
+                                    error={formik.errors.criancaEmCasa}
+                                />
+                            </div>
+
+                            {formik.values.criancaEmCasa === "Sim" && (
+                                <div className={style.col_half}>
+                                    <CustomInput
+                                        label="Informe a idade"
+                                        type="text"
+                                        name="idadeCriancas"
+                                        value={formik.values.idadeCriancas}
+                                        change={formik.handleChange}
+                                        error={formik.errors.idadeCriancas}
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 className={style.subtitle}>Experiência e Perfil do Hospedeiro</h3>
+
+                        {/* Possui animais + Quantos ao lado */}
+                        <div className={style.row_group}>
+                            <div className={style.col_flex}>
+                                <CustomRadio
+                                    label="Possui animais de estimação atualmente?"
+                                    name="animalEmCasa"
+                                    value={formik.values.animalEmCasa}
+                                    options={opcoesSimNao}
+                                    change={formik.handleChange}
+                                    error={formik.errors.animalEmCasa}
+                                />
+                            </div>
+
+                            {formik.values.animalEmCasa === "Sim" && (
+                                <div className={style.col_small}>
+                                    <CustomInput
+                                        label="Quantos?"
+                                        type="number"
+                                        name="qtdAnimais"
+                                        value={formik.values.qtdAnimais}
+                                        change={formik.handleChange}
+                                        error={formik.errors.qtdAnimais}
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Detalhes dos animais lado a lado */}
+                        {formik.values.animalEmCasa === "Sim" && (
+                            <div className={style.row_group}>
+                                <div className={style.col_flex}>
+                                    <CustomInput
+                                        label="Informe a espécie"
+                                        type="text"
+                                        name="especie"
+                                        value={formik.values.especie}
+                                        change={formik.handleChange}
+                                        error={formik.errors.especie}
+                                    />
+                                </div>
+                                <div className={style.col_flex}>
+                                    <CustomInput
+                                        label="Estão vacinados e castrados?"
+                                        type="text"
+                                        name="vacinadoCastradoAnimal"
+                                        value={formik.values.vacinadoCastradoAnimal}
+                                        change={formik.handleChange}
+                                        error={formik.errors.vacinadoCastradoAnimal}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        <CustomRadio
+                            label="Possui experiência com cães ou gatos resgatados?"
+                            name="experienciaAnimalResgatado"
+                            value={formik.values.experienciaAnimalResgatado}
+                            options={opcoesSimNao}
+                            change={formik.handleChange}
+                            error={formik.errors.experienciaAnimalResgatado}
+                        />
+
+                        <CustomRadio
+                            label="Qual o perfil de animal você tem preferência em hospedar?"
+                            name="perfilAnimalHospedar"
+                            value={formik.values.perfilAnimalHospedar}
+                            options={opcoesPerfilAnimalHospedar}
+                            change={formik.handleChange}
+                            error={formik.errors.perfilAnimalHospedar}
+                        />
+
+                        <CustomInput
+                            label="Quanto tempo, em média, o animal ficará sozinho em casa por dia?"
+                            type="text"
+                            name="tempoSozinho"
+                            value={formik.values.tempoSozinho}
+                            change={formik.handleChange}
+                            error={formik.errors.tempoSozinho}
+                        />
+                    </div>
+
+                    <div>
+                        <h3 className={style.subtitle}>Upload de Documentação</h3>
+
+                        <div style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            backgroundColor: "#348888a8",
+                            padding: "10px",
+                            borderRadius: "20px",
                             margin: "0px 0px 10px 0px",
                             gap: "20px",
-                            }}>
-                        <h4 className={style.subtsubtitle}>Documentos do proprietário</h4>
-                        <CustomInputFile label="Documento de Identidade (RG ou CNH)" id="rgOuCnh" name="rgOuCnh" />
-                        <CustomInputFile label="Comprovante de Residência Atualizado (Últimos 3 meses)" id="comprovanteResidencia" name="comprovanteResidencia" />
-                    </div>
-                    <div style={{
-                            display: "flex", 
-                            flexDirection: "column", 
-                            backgroundColor: "#348888a8", 
-                            padding: "10px", 
-                            borderRadius: "20px", 
+                        }}>
+                            <h4 className={style.subtsubtitle}>Documentos do proprietário</h4>
+                            <CustomInputFile label="Documento de Identidade (RG ou CNH)" id="rgOuCnh" name="rgOuCnh" />
+                            <CustomInputFile label="Comprovante de Residência Atualizado (Últimos 3 meses)" id="comprovanteResidencia" name="comprovanteResidencia" />
+                        </div>
+
+                        <div style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            backgroundColor: "#348888a8",
+                            padding: "10px",
+                            borderRadius: "20px",
                             margin: "0px 0px 10px 0px",
                             gap: "20px",
-                            }}>
-                        <h4 className={style.subtsubtitle}>Fotos do ambiente para o animal</h4>
-                        <CustomInputFile label="Foto da sala" id="sala" name="sala" />
-                        <CustomInputFile label="Foto da área externa" id="areaExterna" name="areaExterna" />
-                        <CustomInputFile label="Foto do local onde o animal irá dormir" id="dormitorioAnimal" name="dormitorioAnimal" />
+                        }}>
+                            <h4 className={style.subtsubtitle}>Fotos do ambiente para o animal</h4>
+                            <CustomInputFile label="Foto da sala" id="sala" name="sala" />
+                            <CustomInputFile label="Foto da área externa" id="areaExterna" name="areaExterna" />
+                            <CustomInputFile label="Foto do local onde o animal irá dormir" id="dormitorioAnimal" name="dormitorioAnimal" />
+                        </div>
                     </div>
-                </div>
 
-                <div style={{margin: "20px 0px 20px 0px"}}>
-                    <CustomCheckbox
-                        label="Declaro que as informações acima são verdadeiras."
-                        id=""
-                        value=""
-                    />
-                    <CustomCheckbox
-                        label="Estou ciente de que a hospedagem é voluntária e não gera vínculo empregatício ou remuneração."
-                        id=""
-                        value=""
-                    />
-                    <CustomCheckbox
-                        label="Autorizo a visita técnica da equipe do DPBEA para verificação das condições de bem-estar animal, se necessário."
-                        id=""
-                        value=""
-                    />
-                </div>
-                
-                <CustomButton title="Enviar" type="button" onClick={() => {}}/>
-            </CustomContainer>
+                    <div style={{ margin: "20px 0px 20px 0px" }}>
+                        <CustomCheckbox
+                            label="Declaro que as informações acima são verdadeiras."
+                            id="termo1"
+                            value=""
+                        />
+                        <CustomCheckbox
+                            label="Estou ciente de que a hospedagem é voluntária e não gera vínculo empregatício ou remuneração."
+                            id="termo2"
+                            value=""
+                        />
+                        <CustomCheckbox
+                            label="Autorizo a visita técnica da equipe do DPBEA para verificação das condições de bem-estar animal, se necessário."
+                            id="termo3"
+                            value=""
+                        />
+                    </div>
+
+                    <CustomButton title="Enviar" type="submit" />
+                </CustomContainer>
+            </form>
         </FormikProvider>
     );
 }
