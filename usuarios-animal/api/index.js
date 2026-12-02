@@ -301,10 +301,16 @@ app.post('/api/cadPF', async (req, res) => {
                 `
             )
 
+        const usuarioCadastrado = campo.recordset[0];
+
+        if (usuarioCadastrado) {
+            usuarioCadastrado.id_usuario = criptografarId(usuarioCadastrado.id_usuario);
+        }
+
         res.status(201).json({
             "MS": "CADASTRADO",
-            "campos": campo.recordset[0]
-        })
+            "campos": usuarioCadastrado
+        });
     }
     catch (e) {
         res.status(500).json({
@@ -547,7 +553,7 @@ app.put("/api/atualizarUsuario/:id", autenticarToken, async (req, res) => {
 
         const usuarioAtualizado = campo.recordset[0];
         if (usuarioAtualizado) {
-            usuarioAtualizado.id_usuario = req.params.id; 
+            usuarioAtualizado.id_usuario = req.params.id;
         }
 
         return res.status(200).json({ campos: usuarioAtualizado });
