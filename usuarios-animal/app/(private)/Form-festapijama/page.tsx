@@ -9,44 +9,59 @@ import { CustomCheckbox } from "@/components/CustomCheckbox/CustomCheckbox";
 import { FormikProvider, useFormik } from "formik";
 import style from "./Form_FestaPijama.module.css";
 import * as Yup from 'yup';
+import { useState } from "react";
 
 export default function Form_Festa_Pijama() {
 
+    const [loading, setLoading] = useState(false);
+
     const festaPijamaFormSchema = Yup.object({
-        residencia: Yup.string()
-            .required("Campo obrigatório!"),
-        residMuroTela: Yup.string()
-            .required("Campo obrigatório!"),
-        espacoExterno: Yup.string()
-            .required("Campo obrigatório!"),
-        outrasPessoas: Yup.string()
-            .required("Campo obrigatório!"),
-        todosDeAcordo: Yup.string()
-            .required("Campo obrigatório!"),
-        criancaEmCasa: Yup.string()
-            .required("Campo obrigatório!"),
-        idadeCriancas: Yup.string()
-            .required("Campo obrigatório!")
-            .min(1, "Mínimo de 1 caractere!")
-            .max(50, "Máximo de 50 caracteres!"),
-        animalEmCasa: Yup.string()
-            .required("Campo obrigatório!"),
-        qtdAnimais: Yup.number()
-            .required("Campo obrigatório!"),
-        especie: Yup.string()
-            .required("Campo obrigatório!")
-            .min(2, "Mínimo de 2 caracteres")
-            .max(100, "Máximo de 100 caracteres"),
-        vacinadoCastradoAnimal: Yup.string()
-            .required("Campo obrigatório!")
-            .min(5, "Mínimo de 5 caracteres")
-            .max(100, "Máximo de 100 caracteres"),
-        experienciaAnimalResgatado: Yup.string()
-            .required("Campo obrigatório!"),
-        perfilAnimalHospedar: Yup.string()
-            .required("Campo obrigatório!"),
-        tempoSozinho: Yup.string()
-            .required("Campo obrigatório!"),
+        residencia: Yup.string().required("Campo obrigatório!"),
+        residMuroTela: Yup.string().required("Campo obrigatório!"),
+        espacoExterno: Yup.string().required("Campo obrigatório!"),
+        outrasPessoas: Yup.string().required("Campo obrigatório!"),
+        todosDeAcordo: Yup.string().when("outrasPessoas", {
+            is: "Sim",
+            then: (schema) => schema.required("Campo obrigatório!"),
+            otherwise: (schema) => schema.notRequired(),
+        }),
+        criancaEmCasa: Yup.string().required("Campo obrigatório!"),
+        idadeCriancas: Yup.string().when("criancaEmCasa", {
+            is: "Sim",
+            then: (schema) =>
+                schema
+                    .required("Campo obrigatório!")
+                    .min(1, "Mínimo de 1 caractere!")
+                    .max(50, "Máximo de 50 caracteres!"),
+            otherwise: (schema) => schema.notRequired(),
+        }),
+        animalEmCasa: Yup.string().required("Campo obrigatório!"),
+        qtdAnimais: Yup.number().when("animalEmCasa", {
+            is: "Sim",
+            then: (schema) => schema.required("Campo obrigatório!"),
+            otherwise: (schema) => schema.notRequired().nullable(),
+        }),
+        especie: Yup.string().when("animalEmCasa", {
+            is: "Sim",
+            then: (schema) =>
+                schema
+                    .required("Campo obrigatório!")
+                    .min(2, "Mínimo de 2 caracteres")
+                    .max(100, "Máximo de 100 caracteres"),
+            otherwise: (schema) => schema.notRequired(),
+        }),
+        vacinadoCastradoAnimal: Yup.string().when("animalEmCasa", {
+            is: "Sim",
+            then: (schema) =>
+                schema
+                    .required("Campo obrigatório!")
+                    .min(5, "Mínimo de 5 caracteres")
+                    .max(100, "Máximo de 100 caracteres"),
+            otherwise: (schema) => schema.notRequired(),
+        }),
+        experienciaAnimalResgatado: Yup.string().required("Campo obrigatório!"),
+        perfilAnimalHospedar: Yup.string().required("Campo obrigatório!"),
+        tempoSozinho: Yup.string().required("Campo obrigatório!"),
     });
 
     interface IFestaPijama {
@@ -86,9 +101,37 @@ export default function Form_Festa_Pijama() {
 
         validationSchema: festaPijamaFormSchema,
 
-        onSubmit: (values) => {
-            console.log(values);
-        }
+        onSubmit: async (values, { resetForm }) => {
+            setLoading(true);
+
+            try {
+                const token = localStorage.getItem("token");
+                const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3010";
+
+                const response = await fetch(`${apiUrl}/api/formFestaPijama`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify(values),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alert(data.erro || "Erro ao enviar o formulário.");
+                    return;
+                }
+
+                alert(data.mensagem || "Formulário de Festa do Pijama enviado com sucesso!");
+                resetForm();
+            } catch (error) {
+                alert("Erro de conexão com o servidor.");
+            } finally {
+                setLoading(false);
+            }
+        },
     });
 
     const opcoesResid = [

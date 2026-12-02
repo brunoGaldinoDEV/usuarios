@@ -12,11 +12,18 @@ import * as Yup from "yup";
 import { useState } from "react";
 
 export default function Form_Adocao() {
+  
+  
+
+  const [loading, setLoading] = useState(false);
+  
   interface IValidacao {
     show?: boolean;
     message?: string;
     variante?: "success" | "error";
   }
+
+  const [validacao, setValidacao] = useState<IValidacao>();
 
   interface IFormAdocaoForm {
     Adotou: string;
@@ -42,31 +49,66 @@ export default function Form_Adocao() {
     complemento: Yup.string().required("Campo obrigatório!"),
   });
 
-  const [validacao, setValidacao] = useState<IValidacao>();
+const formik = useFormik<IFormAdocaoForm>({
+  initialValues: {
+    Adotou: "",
+    QND_Adocoes: 0,
+    PossuiAnimais: "",
+    QND_Animais: 0,
+    PossuiCriancas: "",
+    QND_Criancas: 0,
+    QND_Pessoas: 0,
+    Renda_Familiar: "",
+    complemento: "",
+  },
 
-  const formik = useFormik<IFormAdocaoForm>({
-    initialValues: {
-      Adotou: "",
-      QND_Adocoes: 0,
+  validationSchema: FormAdocaoSchema,
 
-      PossuiAnimais: "",
-      QND_Animais: 0,
+  onSubmit: async (values, { resetForm }) => {
+    setLoading(true);
+    setValidacao(undefined);
 
-      PossuiCriancas: "",
-      QND_Criancas: 0,
+    try {
+      const token = localStorage.getItem("token");
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3010";
 
-      QND_Pessoas: 0,
+      const response = await fetch(`${apiUrl}/api/formAdocao`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(values),
+      });
 
-      Renda_Familiar: "",
-      complemento: "",
-    },
+      const data = await response.json();
 
-    validationSchema: FormAdocaoSchema,
+      if (!response.ok) {
+        setValidacao({
+          show: true,
+          message: data.erro || "Erro ao enviar o formulário.",
+          variante: "error",
+        });
+        return;
+      }
 
-    onSubmit: (values) => {
-      console.log(values);
-    },
-  });
+      setValidacao({
+        show: true,
+        message: data.mensagem || "Formulário de adoção enviado com sucesso!",
+        variante: "success",
+      });
+      resetForm();
+    } catch (error) {
+      setValidacao({
+        show: true,
+        message: "Erro de conexão com o servidor.",
+        variante: "error",
+      });
+    } finally {
+      setLoading(false);
+    }
+  },
+});
 
   const opcoesSimNao = [
     { id: "1", value: "Sim", label: "Sim" },
