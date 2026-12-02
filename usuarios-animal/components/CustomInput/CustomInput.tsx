@@ -51,11 +51,9 @@ export const CustomInput = (props: CustomInputProps) => {
                     : name === "cpf" ? "000.000.000-00" 
                     : name === "cnpj" ? "00.000.000/0000-00"
                     : name === "cep" ? "00000-000"
-                    : type === "number" ? Number
                     : undefined
                     } 
                 readOnly={readOnly !== undefined ? readOnly : form}
-                min={0}
                 />
                 <Form.Control.Feedback type='invalid'>
                     { error }
