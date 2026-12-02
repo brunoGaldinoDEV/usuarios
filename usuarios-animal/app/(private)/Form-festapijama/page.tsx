@@ -14,6 +14,7 @@ import { useState } from "react";
 export default function Form_Festa_Pijama() {
 
     const [loading, setLoading] = useState(false);
+    const [showModal, setShowModal] = useState(false);
 
     const festaPijamaFormSchema = Yup.object({
         residencia: Yup.string().required("Campo obrigatório!"),
@@ -375,6 +376,59 @@ export default function Form_Festa_Pijama() {
                             value=""
                         />
                     </div>
+
+                    {showModal && (
+                        <div
+                            onClick={() => setShowModal(false)}
+                            style={{
+                                position: "fixed",
+                                inset: 0,
+                                backgroundColor: "rgba(0, 0, 0, 0.55)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                zIndex: 1000
+                            }}
+                        >
+                            <div
+                                onClick={(e) => e.stopPropagation()}
+                                style={{
+                                    backgroundColor: "#ffffff",
+                                    color: "#1f2937",
+                                    padding: "24px",
+                                    borderRadius: "12px",
+                                    width: "90%",
+                                    maxWidth: "420px",
+                                    boxShadow: "0 10px 25px rgba(0, 0, 0, 0.25)"
+                                }}
+                            >
+                                <h3 style={{ margin: "0 0 10px 0", color: "#2c7a7b", fontSize: "1.25rem" }}>
+                                    Formulário enviado com sucesso!
+                                </h3>
+                                <p style={{ margin: "0 0 24px 0", fontSize: "0.95rem", color: "#4b5563", lineHeight: 1.5 }}>
+                                    Suas informações foram registradas. Como este formulário só pode ser preenchido uma vez, um novo envio ficará bloqueado.
+                                </p>
+
+                                <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowModal(false)}
+                                        style={{
+                                            padding: "10px 18px",
+                                            borderRadius: "6px",
+                                            border: "none",
+                                            backgroundColor: "#2c7a7b",
+                                            color: "#ffffff",
+                                            cursor: "pointer",
+                                            fontWeight: 600
+                                        }}
+                                    >
+                                        Entendido
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     <CustomButton title="Enviar" type="submit" />
                 </CustomContainer>
