@@ -21,7 +21,7 @@ export const CustomInput = (props: CustomInputProps) => {
 
     const {label, type, name, value, change, error, readOnly, step} = props;
 
-    const form = name?.includes('Perfil');
+    const perfil = name?.includes('Perfil');
 
     return(
         <>
@@ -53,7 +53,7 @@ export const CustomInput = (props: CustomInputProps) => {
                     : name === "cep" ? "00000-000"
                     : undefined
                     } 
-                readOnly={readOnly !== undefined ? readOnly : form}/>
+                readOnly={readOnly !== undefined ? readOnly : perfil}/>
                 <Form.Control.Feedback type='invalid'>
                     { error }
                 </Form.Control.Feedback>
