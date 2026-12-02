@@ -308,7 +308,6 @@ export default function Conta() {
                         </div>
                     </CustomContainerProfile>
                     <CustomContainerProfile title="Opções de saída">
-                    <br />
                         <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
                             <h3>Sair da conta</h3>
                             <p>Desconecta sua conta deste dispositivo</p>
