@@ -270,6 +270,7 @@ app.post('/api/cadPF', async (req, res) => {
                     @nome,
                     @email,
                     @telefone,
+                    @senha,
                     @cpf,
                     @dataNasc
                 );
