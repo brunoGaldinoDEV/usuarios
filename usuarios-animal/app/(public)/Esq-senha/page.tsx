@@ -57,7 +57,7 @@ export default function MainEsqSenha(){
                 </div>
                 <div className="container" style={{padding:"2em"}}>
                     
-                    <CustomButton title="enviar link" onClick={() => router.push('/Ref_senha')}/>
+                    <CustomButton title="enviar link" onClick={() => router.push('/Ref-senha')}/>
                 </div>  
             </CustomContainerTitle>
         </>

@@ -177,9 +177,6 @@ export default function Conta() {
                                 <CustomButton title="Editar Perfil" type="button" onClick={() => router.push(`/Cadastro?id=${id}`)}></CustomButton>
                             </div>
                         </div>
-                        <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
-                            <CustomProfilePicture></CustomProfilePicture>
-                        </div>
 
                     </CustomContainerProfile>
 
