@@ -20,6 +20,13 @@ const options = {
       },
     ],
     components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: 'http',
+          schema: 'bearer',
+          bearerFormat: 'JWT'
+        },
+      },
       schemas: {
         UsuarioCadastro: {
           type: 'object',

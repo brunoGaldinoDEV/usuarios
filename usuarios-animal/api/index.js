@@ -114,6 +114,8 @@ app.get('/api/docs', (req, res) => {
 *   get:
 *     summary: Lista todos os usuários e seus endereços
 *     tags: [Usuários]
+*     security: 
+*         - bearerAuth: []  
 *     responses:
 *       200:
 *         description: Lista de usuários retornada com sucesso
@@ -412,6 +414,8 @@ app.post("/api/login", async (req, res) => {
 *   get:
 *     summary: Retorna os dados completos do usuário para preenchimento de formulário de edição
 *     tags: [Usuários]
+*     security: 
+*         - bearerAuth: []
 *     parameters:
 *       - in: path
 *         name: id
@@ -474,6 +478,8 @@ app.get("/api/usuarioSelecionado/:id", autenticarToken, async (req, res) => {
 *   put:
 *     summary: Atualiza os dados cadastrais e o endereço de um usuário
 *     tags: [Usuários]
+*     security: 
+*         - bearerAuth: []
 *     parameters:
 *       - in: path
 *         name: id
@@ -568,6 +574,8 @@ app.put("/api/atualizarUsuario/:id", autenticarToken, async (req, res) => {
 *   delete:
 *     summary: Remove o endereço e o cadastro de um usuário pelo ID
 *     tags: [Usuários]
+*     security: 
+*         - bearerAuth: []
 *     parameters:
 *       - in: path
 *         name: id
