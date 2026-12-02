@@ -1,18 +1,28 @@
-.title_cad{
-    color: #348888;
-    text-align: center;
-    margin: 40px;
-}
-.title_container{
-    color: #348888;
-    margin-bottom: 2rem;
+.row_group {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
 }
 
-.container_buttons{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    margin-bottom: 20px;
+.radio_col {
+  flex: 1;
 }
 
+.input_col {
+  width: 35%;
+  min-width: 180px;
+}
+
+/* Em telas menores, empilha para não quebrar o layout */
+@media (max-width: 600px) {
+  .row_group {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .radio_col,
+  .input_col {
+    width: 100%;
+  }
+}

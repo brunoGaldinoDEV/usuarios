@@ -79,71 +79,86 @@ export default function Form_Adocao() {
         <h1 className={style.title_cad}>Formulário de Adoção</h1>
 
         <CustomContainer>
-          <CustomRadio
-            label="Já adotou algum animal anteriormente?"
-            options={opcoesSimNao}
-            name="Adotou"
-            value={formik.values.Adotou}
-            change={formik.handleChange}
-            error={formik.errors.Adotou}
-          />
-
-          {formik.values.Adotou === "Sim" && (
-            <div style={{ width: "40%" }}>
-              <CustomInput
-                type="number"
-                label="Informe a quantidade:"
-                name="QND_Adocoes"
+          {/* Pergunta 1 */}
+          <div className={style.row_group}>
+            <div className={style.radio_col}>
+              <CustomRadio
+                label="Já adotou algum animal anteriormente?"
+                options={opcoesSimNao}
+                name="Adotou"
+                value={formik.values.Adotou}
                 change={formik.handleChange}
-                value={formik.values.QND_Adocoes}
-                error={formik.errors.QND_Adocoes}
+                error={formik.errors.Adotou}
               />
             </div>
-          )}
 
-          <CustomRadio
-            label="Você possui outros animais de estimação?"
-            options={opcoesSimNao}
-            name="PossuiAnimais"
-            change={formik.handleChange}
-            value={formik.values.PossuiAnimais}
-            error={formik.errors.PossuiAnimais}
-          />
+            {formik.values.Adotou === "Sim" && (
+              <div className={style.input_col}>
+                <CustomInput
+                  type="number"
+                  label="Informe a quantidade:"
+                  name="QND_Adocoes"
+                  change={formik.handleChange}
+                  value={formik.values.QND_Adocoes}
+                  error={formik.errors.QND_Adocoes}
+                />
+              </div>
+            )}
+          </div>
 
-          {formik.values.PossuiAnimais === "Sim" && (
-            <div style={{ width: "40%" }}>
-              <CustomInput
-                type="number"
-                label="Informe a quantidade:"
-                name="QND_Animais"
+          {/* Pergunta 2 */}
+          <div className={style.row_group}>
+            <div className={style.radio_col}>
+              <CustomRadio
+                label="Você possui outros animais de estimação?"
+                options={opcoesSimNao}
+                name="PossuiAnimais"
                 change={formik.handleChange}
-                value={formik.values.QND_Animais}
-                error={formik.errors.QND_Animais}
+                value={formik.values.PossuiAnimais}
+                error={formik.errors.PossuiAnimais}
               />
             </div>
-          )}
 
-          <CustomRadio
-            label="Possui crianças em casa?"
-            options={opcoesSimNao}
-            name="PossuiCriancas"
-            change={formik.handleChange}
-            value={formik.values.PossuiCriancas}
-            error={formik.errors.PossuiCriancas}
-          />
+            {formik.values.PossuiAnimais === "Sim" && (
+              <div className={style.input_col}>
+                <CustomInput
+                  type="number"
+                  label="Informe a quantidade:"
+                  name="QND_Animais"
+                  change={formik.handleChange}
+                  value={formik.values.QND_Animais}
+                  error={formik.errors.QND_Animais}
+                />
+              </div>
+            )}
+          </div>
 
-          {formik.values.PossuiCriancas === "Sim" && (
-            <div style={{ width: "40%" }}>
-              <CustomInput
-                type="number"
-                label="Informe a quantidade:"
-                name="QND_Criancas"
+          {/* Pergunta 3 */}
+          <div className={style.row_group}>
+            <div className={style.radio_col}>
+              <CustomRadio
+                label="Possui crianças em casa?"
+                options={opcoesSimNao}
+                name="PossuiCriancas"
                 change={formik.handleChange}
-                value={formik.values.QND_Criancas}
-                error={formik.errors.QND_Criancas}
+                value={formik.values.PossuiCriancas}
+                error={formik.errors.PossuiCriancas}
               />
             </div>
-          )}
+
+            {formik.values.PossuiCriancas === "Sim" && (
+              <div className={style.input_col}>
+                <CustomInput
+                  type="number"
+                  label="Informe a quantidade:"
+                  name="QND_Criancas"
+                  change={formik.handleChange}
+                  value={formik.values.QND_Criancas}
+                  error={formik.errors.QND_Criancas}
+                />
+              </div>
+            )}
+          </div>
 
           <CustomInput
             label="Quantas pessoas compõem a sua família?"
