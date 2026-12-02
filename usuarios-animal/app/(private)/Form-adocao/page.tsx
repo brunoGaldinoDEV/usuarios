@@ -70,9 +70,8 @@ const formik = useFormik<IFormAdocaoForm>({
 
     try {
       const token = localStorage.getItem("token");
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3010";
 
-      const response = await fetch(`${apiUrl}/api/formAdocao`, {
+      const response = await fetch(`/api/formAdocao`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

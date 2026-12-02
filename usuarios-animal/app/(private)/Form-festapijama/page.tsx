@@ -106,9 +106,8 @@ export default function Form_Festa_Pijama() {
 
             try {
                 const token = localStorage.getItem("token");
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3010";
 
-                const response = await fetch(`${apiUrl}/api/formFestaPijama`, {
+                const response = await fetch(`/api/formFestaPijama`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
