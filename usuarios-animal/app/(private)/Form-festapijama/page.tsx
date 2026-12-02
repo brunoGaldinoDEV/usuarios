@@ -127,7 +127,7 @@ export default function Form_Festa_Pijama() {
                     return;
                 }
 
-                alert(data.mensagem || "Formulário de Festa do Pijama enviado com sucesso!");
+                alert("Formulário de Festa do Pijama enviado com sucesso!");
                 resetForm();
             } catch (error) {
                 alert("Erro de conexão com o servidor.");

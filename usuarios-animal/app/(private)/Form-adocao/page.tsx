@@ -97,7 +97,7 @@ const formik = useFormik<IFormAdocaoForm>({
 
       setValidacao({
         show: true,
-        message: data.mensagem || "Formulário de adoção enviado com sucesso!",
+        message: "Formulário de adoção enviado com sucesso!",
         variante: "success",
       });
       resetForm();
