@@ -13,12 +13,16 @@ import { useFormik, FormikProvider } from "formik";
 import * as Yup from "yup";
 import { CustomSelect } from "@/components/CustomSelect/CustomSelect";
 
-
-
 function CadastroContent() {
 
     const [tipo, setTipo] = useState<'PF' | 'PJ'>('PF');
     const [cepInvalido, setCepInvalido] = useState(false);
+
+    const searchParams = useSearchParams();
+    const idUsuario = searchParams.get("id");
+    const modoEdicao = idUsuario !== null;
+
+    const router = useRouter();
 
     const cadastroFormSchema = Yup.object({
         nome: Yup.string().when([], {
@@ -71,7 +75,7 @@ function CadastroContent() {
             .required("Campo obrigatório!"),
         complemento: Yup.string()
             .required("Campo obrigatório!"),
-    })
+    });
 
     interface ICadastroForm {
         nome?: string;
@@ -92,18 +96,8 @@ function CadastroContent() {
         complemento?: string;
     }
 
-    const searchParams =
-        useSearchParams();
-
-    const idUsuario =
-        searchParams.get("id");
-
-    const modoEdicao =
-        idUsuario !== null;
-
     const formik = useFormik<ICadastroForm>({
-        initialValues:
-        {
+        initialValues: {
             nome: "", cpf: "", dataNasc: "", telefone: "", email: "",
             senha: "", cep: "", endereco: "", numero: "", bairro: "",
             estado: "", cidade: "", complemento: ""
@@ -114,35 +108,52 @@ function CadastroContent() {
         onSubmit: async (values) => {
             try {
                 const url = modoEdicao ? `/api/atualizarUsuario/${idUsuario}` : "/api/cadPF";
+                const token = localStorage.getItem("token");
+
+                const headers: Record<string, string> = {
+                    "Content-Type": "application/json"
+                };
+
+                // Envia o token JWT apenas no modo edição (rota protegida PUT)
+                if (modoEdicao && token) {
+                    headers["Authorization"] = `Bearer ${token}`;
+                }
 
                 const response = await fetch(url, {
                     method: modoEdicao ? "PUT" : "POST",
-                    headers: {
-                        "Content-type": "application/json"
-                    },
+                    headers,
                     body: JSON.stringify(values)
                 });
 
-                if (!response.ok) {
-                    throw new Error("Erro ao cadastrar usuário!");
+                if (modoEdicao && (response.status === 401 || response.status === 403)) {
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("usuarioLogado");
+                    alert("Sessão expirada. Faça login novamente.");
+                    router.push("/");
+                    return;
                 }
 
                 const data = await response.json();
 
-                localStorage.setItem("usuarioLogado", JSON.stringify(data.campos));
+                if (!response.ok) {
+                    throw new Error(data.erro || data.Erro || "Erro ao salvar usuário!");
+                }
 
-                modoEdicao ? alert("Usuário atualizado com sucesso!") : alert("Usuário cadastrado com sucesso!")
-
-                router.push(`/Conta`)
+                if (modoEdicao) {
+                    localStorage.setItem("usuarioLogado", JSON.stringify(data.campos));
+                    alert("Usuário atualizado com sucesso!");
+                    router.push("/Conta");
+                } else {
+                    alert("Usuário cadastrado com sucesso! Faça login para continuar.");
+                    router.push("/");
+                }
 
             } catch (e) {
-                alert("Erro ao cadastrar usuário!")
-                console.error(e)
+                alert(modoEdicao ? "Erro ao atualizar usuário!" : "Erro ao cadastrar usuário!");
+                console.error(e);
             }
         }
-    })
-
-    const router = useRouter();
+    });
 
     const apiCEP = async () => {
         const cep = formik.values.cep;
@@ -160,7 +171,7 @@ function CadastroContent() {
         if (endereco.erro) {
             setCepInvalido(true);
 
-            formik.setFieldError("cep", "CEP não encontrado!")
+            formik.setFieldError("cep", "CEP não encontrado!");
 
             formik.setFieldValue("endereco", "", false);
             formik.setFieldValue("bairro", "", false);
@@ -177,46 +188,66 @@ function CadastroContent() {
         formik.setFieldValue("estado", endereco.uf);
 
         formik.setFieldError("cep", undefined);
-    }
+    };
 
     useEffect(() => {
-        
         if (!modoEdicao) {
+            return;
+        }
+
+        const token = localStorage.getItem("token");
+        if (!token) {
+            router.push("/");
             return;
         }
 
         async function carregarUsuario() {
             try {
-                const response = await fetch(`/api/usuarioSelecionado/${idUsuario}`);
+                const response = await fetch(`/api/usuarioSelecionado/${idUsuario}`, {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+
+                if (response.status === 401 || response.status === 403) {
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("usuarioLogado");
+                    router.push("/");
+                    return;
+                }
+
                 const data = await response.json();
 
-                formik.setValues({
-                    nome: data.usuario[0].nomePerfil || '',
-                    email: data.usuario[0].email || '',
-                    telefone: data.usuario[0].telefone || '',
-                    cpf: data.usuario[0].cpf_cnpj || '',
-                    dataNasc: data.usuario[0].data_nasc.split('T')[0] || '',
-                    cep: data.usuario[0].cep || '',
-                    endereco: data.usuario[0].endereco || '',
-                    numero: data.usuario[0].numero || '',
-                    complemento: data.usuario[0].complemento || '',
-                    bairro: data.usuario[0].bairro || '',
-                    cidade: data.usuario[0].cidade || '',
-                    estado: data.usuario[0].estado || ''
-                })
+                if (response.ok && data.usuario && data.usuario.length > 0) {
+                    const u = data.usuario[0];
+                    formik.setValues({
+                        nome: u.nomePerfil || '',
+                        email: u.email || '',
+                        telefone: u.telefone || '',
+                        cpf: u.cpf_cnpj || '',
+                        dataNasc: u.data_nasc ? u.data_nasc.split('T')[0] : '',
+                        cep: u.cep || '',
+                        endereco: u.endereco || '',
+                        numero: u.numero || '',
+                        complemento: u.complemento || '',
+                        bairro: u.bairro || '',
+                        cidade: u.cidade || '',
+                        estado: u.estado || ''
+                    });
+                }
             } catch (e) {
                 console.error(e);
-            };
+            }
         }
 
         carregarUsuario();
-    }, [modoEdicao, idUsuario])
+    }, [modoEdicao, idUsuario]);
 
     useEffect(() => {
-        apiCEP()
-    }, [formik.values.cep])
-
-
+        apiCEP();
+    }, [formik.values.cep]);
 
     const opcoesUF = [
         { id: "1", value: "AC", label: "Acre" },
@@ -245,8 +276,7 @@ function CadastroContent() {
         { id: "24", value: "SP", label: "São Paulo" },
         { id: "25", value: "SE", label: "Sergipe" },
         { id: "26", value: "TO", label: "Tocantins" }
-    ]
-
+    ];
 
     return (
         <>
@@ -290,7 +320,6 @@ function CadastroContent() {
                                     change={formik.handleChange}
                                     value={formik.values.dataNasc}
                                 />
-
                             </>
                         )}
 
@@ -381,12 +410,10 @@ function CadastroContent() {
                                             value={formik.values.estado}
                                             change={formik.handleChange}
                                         />
-
                                     </td>
                                 </tr>
                                 <tr>
                                     <td>
-
                                         <CustomInput
                                             type="text"
                                             label="Número"
@@ -405,7 +432,6 @@ function CadastroContent() {
                                         />
                                     </td>
                                     <td>
-
                                         <CustomInput
                                             type="text"
                                             label="Bairro"
@@ -413,7 +439,6 @@ function CadastroContent() {
                                             value={formik.values.bairro}
                                             change={formik.handleChange}
                                         />
-
                                     </td>
                                 </tr>
                             </tbody>
@@ -421,8 +446,8 @@ function CadastroContent() {
                         <CustomInput
                             type="text"
                             label="Complemento"
-                            name="complemento"
                             change={formik.handleChange}
+                            name="complemento"
                             value={formik.values.complemento} />
 
                         <CustomCheckbox
@@ -438,20 +463,18 @@ function CadastroContent() {
                         <CustomButton
                             title={modoEdicao ? "Atualizar perfil" : "Cadastrar-se"}
                             type="submit"
-                        >
-                        </CustomButton>
+                        />
                     </CustomContainer>
                 </form>
             </FormikProvider>
         </>
     );
+}
 
-};
-
-export default function Cadastro(){
+export default function Cadastro() {
     return (
         <Suspense fallback={<div>Carregando...</div>}>
             <CadastroContent />
         </Suspense>
-    )
+    );
 }
