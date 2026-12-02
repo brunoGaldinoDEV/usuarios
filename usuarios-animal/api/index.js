@@ -636,6 +636,338 @@ app.delete("/api/deletarUsuario/:id", autenticarToken, async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/formAdocao:
+ *   post:
+ *     summary: Registra um novo formulário de adoção vinculado ao usuário logado
+ *     tags: [Formulários]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - Adotou
+ *               - PossuiAnimais
+ *               - PossuiCriancas
+ *               - QND_Pessoas
+ *               - Renda_Familiar
+ *               - complemento
+ *             properties:
+ *               Adotou:
+ *                 type: string
+ *                 example: "Sim"
+ *               QND_Adocoes:
+ *                 type: integer
+ *                 example: 1
+ *               PossuiAnimais:
+ *                 type: string
+ *                 example: "Nao"
+ *               QND_Animais:
+ *                 type: integer
+ *                 example: 0
+ *               PossuiCriancas:
+ *                 type: string
+ *                 example: "Sim"
+ *               QND_Criancas:
+ *                 type: integer
+ *                 example: 2
+ *               QND_Pessoas:
+ *                 type: integer
+ *                 example: 4
+ *               Renda_Familiar:
+ *                 type: number
+ *                 example: 3500.00
+ *               complemento:
+ *                 type: string
+ *                 example: "Queremos um companheiro para a família."
+ *     responses:
+ *       201:
+ *         description: Formulário de adoção cadastrado com sucesso
+ *       400:
+ *         description: Dados obrigatórios ausentes ou usuário inválido
+ *       401:
+ *         description: Token não fornecido
+ *       403:
+ *         description: Token inválido ou expirado
+ *       500:
+ *         description: Erro interno ao cadastrar formulário
+ */
+app.post('/api/formAdocao', autenticarToken, async (req, res) => {
+    try {
+        const idUsuario = descriptografarId(req.usuarioLogado.id_usuario);
+
+        if (!idUsuario) {
+            return res.status(400).json({ erro: 'ID de usuário inválido no token.' });
+        }
+
+        const {
+            Adotou,
+            QND_Adocoes,
+            PossuiAnimais,
+            QND_Animais,
+            PossuiCriancas,
+            QND_Criancas,
+            QND_Pessoas,
+            Renda_Familiar,
+            complemento
+        } = req.body;
+
+        if (!Adotou || !PossuiAnimais || !PossuiCriancas || !Renda_Familiar || !complemento) {
+            return res.status(400).json({ erro: 'Preencha todos os campos obrigatórios.' });
+        }
+
+        const cn = await Conectar();
+        const resultado = await cn.request()
+            .input('id_usuario', sql.Int, idUsuario)
+            .input('adotou', sql.VarChar(10), Adotou)
+            .input('qnd_adocoes', sql.Int, Adotou === 'Sim' ? Number(QND_Adocoes || 0) : 0)
+            .input('possui_animais', sql.VarChar(10), PossuiAnimais)
+            .input('qnd_animais', sql.Int, PossuiAnimais === 'Sim' ? Number(QND_Animais || 0) : 0)
+            .input('possui_criancas', sql.VarChar(10), PossuiCriancas)
+            .input('qnd_criancas', sql.Int, PossuiCriancas === 'Sim' ? Number(QND_Criancas || 0) : 0)
+            .input('qnd_pessoas', sql.Int, Number(QND_Pessoas || 0))
+            .input('renda_familiar', sql.Decimal(10, 2), Number(Renda_Familiar))
+            .input('motivo_adocao', sql.VarChar(sql.MAX), complemento)
+            .query(`
+                INSERT INTO dbo.FORM_ADOCAO (
+                    id_usuario,
+                    adotou,
+                    qnd_adocoes,
+                    possui_animais,
+                    qnd_animais,
+                    possui_criancas,
+                    qnd_criancas,
+                    qnd_pessoas,
+                    renda_familiar,
+                    motivo_adocao
+                )
+                OUTPUT INSERTED.*
+                VALUES (
+                    @id_usuario,
+                    @adotou,
+                    @qnd_adocoes,
+                    @possui_animais,
+                    @qnd_animais,
+                    @possui_criancas,
+                    @qnd_criancas,
+                    @qnd_pessoas,
+                    @renda_familiar,
+                    @motivo_adocao
+                );
+            `);
+
+        const formCadastrado = resultado.recordset[0];
+
+        if (formCadastrado) {
+            formCadastrado.id_form_adocao = criptografarId(formCadastrado.id_form_adocao);
+            formCadastrado.id_usuario = req.usuarioLogado.id_usuario;
+        }
+
+        return res.status(201).json({
+            mensagem: 'Formulário de adoção enviado com sucesso!',
+            campos: formCadastrado
+        });
+    } catch (e) {
+        console.error('Erro ao cadastrar formulário de adoção:', e.message);
+        return res.status(500).json({ erro: e.message });
+    }
+});
+
+/**
+ * @swagger
+ * /api/formFestaPijama:
+ *   post:
+ *     summary: Registra um novo formulário de Festa do Pijama vinculado ao usuário logado
+ *     tags: [Formulários]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - residencia
+ *               - residMuroTela
+ *               - espacoExterno
+ *               - outrasPessoas
+ *               - criancaEmCasa
+ *               - animalEmCasa
+ *               - experienciaAnimalResgatado
+ *               - perfilAnimalHospedar
+ *               - tempoSozinho
+ *             properties:
+ *               residencia:
+ *                 type: string
+ *                 example: "Casa"
+ *               residMuroTela:
+ *                 type: string
+ *                 example: "Sim"
+ *               espacoExterno:
+ *                 type: string
+ *                 example: "Sim"
+ *               outrasPessoas:
+ *                 type: string
+ *                 example: "Sim"
+ *               todosDeAcordo:
+ *                 type: string
+ *                 example: "Sim"
+ *               criancaEmCasa:
+ *                 type: string
+ *                 example: "Nao"
+ *               idadeCriancas:
+ *                 type: string
+ *                 example: "5 e 8 anos"
+ *               animalEmCasa:
+ *                 type: string
+ *                 example: "Sim"
+ *               qtdAnimais:
+ *                 type: integer
+ *                 example: 1
+ *               especie:
+ *                 type: string
+ *                 example: "Cachorro"
+ *               vacinadoCastradoAnimal:
+ *                 type: string
+ *                 example: "Sim, ambos vacinados e castrados"
+ *               experienciaAnimalResgatado:
+ *                 type: string
+ *                 example: "Sim"
+ *               perfilAnimalHospedar:
+ *                 type: string
+ *                 example: "caoPequenoPorte"
+ *               tempoSozinho:
+ *                 type: string
+ *                 example: "4 horas por dia"
+ *     responses:
+ *       201:
+ *         description: Formulário de Festa do Pijama cadastrado com sucesso
+ *       400:
+ *         description: Dados obrigatórios ausentes ou usuário inválido
+ *       401:
+ *         description: Token não fornecido
+ *       403:
+ *         description: Token inválido ou expirado
+ *       500:
+ *         description: Erro interno ao cadastrar formulário
+ */
+app.post('/api/formFestaPijama', autenticarToken, async (req, res) => {
+    try {
+        const idUsuario = descriptografarId(req.usuarioLogado.id_usuario);
+
+        if (!idUsuario) {
+            return res.status(400).json({ erro: 'ID de usuário inválido no token.' });
+        }
+
+        const {
+            residencia,
+            residMuroTela,
+            espacoExterno,
+            outrasPessoas,
+            todosDeAcordo,
+            criancaEmCasa,
+            idadeCriancas,
+            animalEmCasa,
+            qtdAnimais,
+            especie,
+            vacinadoCastradoAnimal,
+            experienciaAnimalResgatado,
+            perfilAnimalHospedar,
+            tempoSozinho
+        } = req.body;
+
+        if (
+            !residencia ||
+            !residMuroTela ||
+            !espacoExterno ||
+            !outrasPessoas ||
+            !criancaEmCasa ||
+            !animalEmCasa ||
+            !experienciaAnimalResgatado ||
+            !perfilAnimalHospedar ||
+            !tempoSozinho
+        ) {
+            return res.status(400).json({ erro: 'Preencha todos os campos obrigatórios.' });
+        }
+
+        const cn = await Conectar();
+        const resultado = await cn.request()
+            .input('id_usuario', sql.Int, idUsuario)
+            .input('residencia', sql.VarChar(30), residencia)
+            .input('resid_muro_tela', sql.VarChar(10), residMuroTela)
+            .input('espaco_externo', sql.VarChar(10), espacoExterno)
+            .input('outras_pessoas', sql.VarChar(10), outrasPessoas)
+            .input('todos_de_acordo', sql.VarChar(10), outrasPessoas === 'Sim' ? todosDeAcordo : null)
+            .input('crianca_em_casa', sql.VarChar(10), criancaEmCasa)
+            .input('idade_criancas', sql.VarChar(50), criancaEmCasa === 'Sim' ? idadeCriancas : null)
+            .input('animal_em_casa', sql.VarChar(10), animalEmCasa)
+            .input('qtd_animais', sql.Int, animalEmCasa === 'Sim' ? Number(qtdAnimais || 0) : null)
+            .input('especie', sql.VarChar(100), animalEmCasa === 'Sim' ? especie : null)
+            .input('vacinado_castrado_animal', sql.VarChar(100), animalEmCasa === 'Sim' ? vacinadoCastradoAnimal : null)
+            .input('experiencia_animal_resgatado', sql.VarChar(10), experienciaAnimalResgatado)
+            .input('perfil_animal_hospedar', sql.VarChar(60), perfilAnimalHospedar)
+            .input('tempo_sozinho', sql.VarChar(100), tempoSozinho)
+            .query(`
+                INSERT INTO dbo.FORM_FESTA_PIJAMA (
+                    id_usuario,
+                    residencia,
+                    resid_muro_tela,
+                    espaco_externo,
+                    outras_pessoas,
+                    todos_de_acordo,
+                    crianca_em_casa,
+                    idade_criancas,
+                    animal_em_casa,
+                    qtd_animais,
+                    especie,
+                    vacinado_castrado_animal,
+                    experiencia_animal_resgatado,
+                    perfil_animal_hospedar,
+                    tempo_sozinho
+                )
+                OUTPUT INSERTED.*
+                VALUES (
+                    @id_usuario,
+                    @residencia,
+                    @resid_muro_tela,
+                    @espaco_externo,
+                    @outras_pessoas,
+                    @todos_de_acordo,
+                    @crianca_em_casa,
+                    @idade_criancas,
+                    @animal_em_casa,
+                    @qtd_animais,
+                    @especie,
+                    @vacinado_castrado_animal,
+                    @experiencia_animal_resgatado,
+                    @perfil_animal_hospedar,
+                    @tempo_sozinho
+                );
+            `);
+
+        const formCadastrado = resultado.recordset[0];
+
+        if (formCadastrado) {
+            formCadastrado.id_form_festa = criptografarId(formCadastrado.id_form_festa);
+            formCadastrado.id_usuario = req.usuarioLogado.id_usuario;
+        }
+
+        return res.status(201).json({
+            mensagem: 'Formulário de Festa do Pijama enviado com sucesso!',
+            campos: formCadastrado
+        });
+    } catch (e) {
+        console.error('Erro ao cadastrar formulário de Festa do Pijama:', e.message);
+        return res.status(500).json({ erro: e.message });
+    }
+});
+
 // app.listen(port, () => {
 //     console.log(`servidor http://localhost:${port}`);
 // })
