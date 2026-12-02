@@ -113,12 +113,12 @@ function CadastroContent() {
 
         onSubmit: async (values) => {
             try {
-                const url = modoEdicao ? `api/atualizarUsuario/${idUsuario}` : "/api/cadPF";
+                const url = modoEdicao ? `/api/atualizarUsuario/${idUsuario}` : "/api/cadPF";
 
                 const response = await fetch(url, {
                     method: modoEdicao ? "PUT" : "POST",
                     headers: {
-                        "Content-type": "application/json",
+                        "Content-type": "application/json"
                     },
                     body: JSON.stringify(values)
                 });
