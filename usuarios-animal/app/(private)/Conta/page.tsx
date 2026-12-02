@@ -308,36 +308,42 @@ export default function Conta() {
                         </div>
                     </CustomContainerProfile>
                     <CustomContainerProfile title="Opções de saída">
-                        <div style={{ display: "flex", flexDirection: "column", width: "50%", marginTop: "10px" }}>
-                            <h3>Sair da conta</h3>
-                            <p>Desconecta sua conta deste dispositivo</p>
-                            <CustomButton
-                                title="Sair"
-                                type="button"
-                                name="sairConta"
-                                onClick={() => {
-                                    localStorage.removeItem("token");
-                                    localStorage.removeItem("usuarioLogado");
-                                    router.push('/');
-                                }}
-                            />
-                        </div>
-                        <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
-                            <h3>Excluir conta</h3>
-                            <p>Exclusão permanente da conta, perdendo todo e qualquer registro feito na mesma.</p>
-                            {/* Agora o botão abre o modal */}
-                            <CustomButton
-                                title="Excluir conta"
-                                type="button"
-                                name="excluirConta"
-                                onClick={() => setExcluirUser(true)}
-                            />
+                        <div style={{ display: "flex", gap: "32px", width: "100%", marginTop: "10px" }}>
+                            <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, gap: "16px" }}>
+                                <div>
+                                    <h3>Sair da conta</h3>
+                                    <p>Desconecta sua conta deste dispositivo</p>
+                                </div>
+                                <CustomButton
+                                    title="Sair"
+                                    type="button"
+                                    name="sairConta"
+                                    onClick={() => {
+                                        localStorage.removeItem("token");
+                                        localStorage.removeItem("usuarioLogado");
+                                        router.push('/');
+                                    }}
+                                />
+                            </div>
+
+                            <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, gap: "16px" }}>
+                                <div>
+                                    <h3>Excluir conta</h3>
+                                    <p>Exclusão permanente da conta, perdendo todo e qualquer registro feito na mesma.</p>
+                                </div>
+                                <CustomButton
+                                    title="Excluir conta"
+                                    type="button"
+                                    name="excluirConta"
+                                    onClick={() => setExcluirUser(true)}
+                                />
+                            </div>
                         </div>
                     </CustomContainerProfile>
                 </form>
             </FormikProvider>
 
-            
+
             {excluirUser && (
                 <div
                     onClick={() => !excluindo && setExcluirUser(false)}
