@@ -5,10 +5,15 @@ const cors = require('cors');
 
 const swaggerSpec = require('./swagger');
 
+const bcrypt = require('bcryptjs');
+const SALT_ROUNDS = 10;
+
 const { sql, Conectar } = require('./database');
 
 const jwt = require('jsonwebtoken');
 const JWT_SECRET = process.env.JWT_SECRET;
+
+const crypto = require('crypto');
 
 const app = express();
 
@@ -18,31 +23,62 @@ app.use(express.json());
 
 app.use(cors());
 
-function autenticarToken(req, res, next) {
-  const authHeader = req.headers['authorization'];
-  const partes = authHeader ? authHeader.split(' ') : [];
-  const token = partes.length === 2 && partes[0] === 'Bearer' ? partes[1] : null;
+const ID_KEY = crypto
+    .createHash('sha256')
+    .update(process.env.ID_SECRET || JWT_SECRET)
+    .digest();
 
-  if (!token) {
-    return res.status(401).json({ erro: 'Token não fornecido.' });
-  }
+function criptografarId(id) {
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', ID_KEY, iv);
+    const encrypted = Buffer.concat([cipher.update(String(id), 'utf8'), cipher.final()]);
+    const tag = cipher.getAuthTag();
+    return Buffer.concat([iv, tag, encrypted]).toString('base64url');
+}
 
-  jwt.verify(token, JWT_SECRET, (err, payload) => {
-    if (err) {
-      return res.status(403).json({ erro: 'Token inválido ou expirado.' });
+function descriptografarId(hash) {
+    try {
+        const buffer = Buffer.from(hash, 'base64url');
+        const iv = buffer.subarray(0, 12);
+        const tag = buffer.subarray(12, 28);
+        const encrypted = buffer.subarray(28);
+
+        const decipher = crypto.createDecipheriv('aes-256-gcm', ID_KEY, iv);
+        decipher.setAuthTag(tag);
+        const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]);
+        const id = parseInt(decrypted.toString('utf8'), 10);
+
+        return Number.isNaN(id) ? null : id;
+    } catch {
+        return null;
     }
-    req.usuarioLogado = payload;
-    return next();
-  });
+}
+
+function autenticarToken(req, res, next) {
+    const authHeader = req.headers['authorization'];
+    const partes = authHeader ? authHeader.split(' ') : [];
+    const token = partes.length === 2 && partes[0] === 'Bearer' ? partes[1] : null;
+
+    if (!token) {
+        return res.status(401).json({ erro: 'Token não fornecido.' });
+    }
+
+    jwt.verify(token, JWT_SECRET, (err, payload) => {
+        if (err) {
+            return res.status(403).json({ erro: 'Token inválido ou expirado.' });
+        }
+        req.usuarioLogado = payload;
+        return next();
+    });
 }
 
 app.get('/api/swagger.json', (req, res) => {
-  res.setHeader('Content-Type', 'application/json');
-  res.send(swaggerSpec);
+    res.setHeader('Content-Type', 'application/json');
+    res.send(swaggerSpec);
 });
 
 app.get('/api/docs', (req, res) => {
-  res.send(`
+    res.send(`
     <!DOCTYPE html>
     <html lang="pt-BR">
     <head>
@@ -73,41 +109,46 @@ app.get('/api/docs', (req, res) => {
 });
 
 /**
- * @swagger
- * /api/infoUsuario:
- *   get:
- *     summary: Lista todos os usuários e seus endereços
- *     tags: [Usuários]
- *     responses:
- *       200:
- *         description: Lista de usuários retornada com sucesso
- *         content:
- *           application/json:
- *             schema:
- *               type: array
- *               items:
- *                 type: object
- *                 properties:
- *                   id_usuario:
- *                     type: integer
- *                   nome:
- *                     type: string
- *                   email:
- *                     type: string
- *                   cep:
- *                     type: string
- *                   logradouro:
- *                     type: string
- *                   numero:
- *                     type: string
- *                   complemento:
- *                     type: string
- *                   bairro:
- *                     type: string
- *                   cidade:
- *                     type: string
- *                   uf:
- *                     type: string
+- @swagger
+- /api/infoUsuario:
+-   get:
+-     summary: Lista todos os usuários e seus endereços
+-     tags: [Usuários]
+-     responses:
+-       200:
+-         description: Lista de usuários retornada com sucesso
+-         content:
+-           application/json:
+-             schema:
+-               type: array
+-               items:
+-                 type: object
+-                 properties:
+-                   id_usuario:
+-                     type: string
+-                     description: ID criptografado do usuário
+-                   nome:
+-                     type: string
+-                   email:
+-                     type: string
+-                   cep:
+-                     type: string
+-                   logradouro:
+-                     type: string
+-                   numero:
+-                     type: string
+-                   complemento:
+-                     type: string
+-                   bairro:
+-                     type: string
+-                   cidade:
+-                     type: string
+-                   uf:
+-                     type: string
+-       401:
+-         description: Token não fornecido
+-       403:
+-         description: Token inválido ou expirado
  */
 app.get('/api/infoUsuario', autenticarToken, async (req, res) => {
     try {
@@ -131,38 +172,46 @@ app.get('/api/infoUsuario', autenticarToken, async (req, res) => {
                 INNER JOIN dbo.ENDERECO e ON u.id_usuario = e.id_usuario;
             `
             );
-        res.json(
-            resultado.recordset
-        );
+
+        const usuarios = resultado.recordset.map((u) => ({
+            ...u,
+            id_usuario: criptografarId(u.id_usuario)
+        }));
+
+        res.json(usuarios);
     } catch (e) {
         res.json({ 'erro': e.message })
     }
 })
 
 /**
- * @swagger
- * /api/cadPF:
- *   post:
- *     summary: Cadastra um novo usuário (Pessoa Física) e seu endereço
- *     tags: [Usuários]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/UsuarioCadastro'
- *     responses:
- *       201:
- *         description: Usuário cadastrado com sucesso
- *         content:
- *           application/json:
- *             example:
- *               MS: CADASTRADO
- *               campos:
- *                 id_usuario: 1
- *                 nome: João Silva
- *       500:
- *         description: Erro interno ao cadastrar usuário
+- @swagger
+- /api/cadPF:
+-   post:
+-     summary: Cadastra um novo usuário (Pessoa Física) e seu endereço
+-     tags: [Usuários]
+-     requestBody:
+-       required: true
+-       content:
+-         application/json:
+-           schema:
+-             $ref: '#/components/schemas/UsuarioCadastro'
+-     responses:
+-       201:
+-         description: Usuário cadastrado com sucesso
+-         content:
+-           application/json:
+-             example:
+-               MS: CADASTRADO
+-               campos:
+-                 id_usuario: 1
+-                 nome: João Silva
+-                 email: joao@email.com
+-                 telefone: "15999999999"
+-                 cpf_cnpj: "123.456.789-00"
+-                 data_nasc: "2000-01-01T00:00:00.000Z"
+-       500:
+-         description: Erro interno ao cadastrar usuário
  */
 app.post('/api/cadPF', async (req, res) => {
     try {
@@ -180,6 +229,8 @@ app.post('/api/cadPF', async (req, res) => {
         const cidade = req.body.cidade;
         const complemento = req.body.complemento;
 
+        const senhaHash = await bcrypt.hash(senha, SALT_ROUNDS);
+
         const cn = await Conectar();
         const campo = await cn.request()
             .input("nome", sql.VarChar(100), nome)
@@ -187,7 +238,7 @@ app.post('/api/cadPF', async (req, res) => {
             .input("dataNasc", sql.Date, dataNasc ? new Date(dataNasc) : null)
             .input("telefone", sql.VarChar(20), telefone)
             .input("email", sql.VarChar(100), email)
-            .input("senha", sql.VarChar(255), senha)
+            .input("senha", sql.VarChar(255), senhaHash)
             .input("cep", sql.VarChar(10), cep)
             .input("endereco", sql.VarChar(120), endereco)
             .input("numero", sql.VarChar(10), numero)
@@ -208,12 +259,17 @@ app.post('/api/cadPF', async (req, res) => {
                     cpf_cnpj,
                     data_nasc
                 )
-                OUTPUT INSERTED.*
+                OUTPUT
+                    INSERTED.id_usuario,
+                    INSERTED.nome,
+                    INSERTED.email,
+                    INSERTED.telefone,
+                    INSERTED.cpf_cnpj,
+                    INSERTED.data_nasc
                 VALUES(
                     @nome,
                     @email,
                     @telefone,
-                    @senha,
                     @cpf,
                     @dataNasc
                 );
@@ -257,101 +313,124 @@ app.post('/api/cadPF', async (req, res) => {
 })
 
 /**
- * @swagger
- * /api/login:
- *   post:
- *     summary: Autentica um usuário por e-mail ou CPF e senha
- *     tags: [Autenticação]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/LoginRequest'
- *     responses:
- *       200:
- *         description: Login realizado com sucesso
- *         content:
- *           application/json:
- *             example:
- *               mensagem: Login realizado com sucesso!
- *               usuario:
- *                 id_usuario: 1
- *                 nomePerfil: João Silva
- *                 email: joao@email.com
- *       401:
- *         description: Usuário ou senha inválidos
- *       500:
- *         description: Erro interno no servidor
+- @swagger
+- /api/login:
+-   post:
+-     summary: Autentica um usuário por e-mail ou CPF e senha
+-     tags: [Autenticação]
+-     requestBody:
+-       required: true
+-       content:
+-         application/json:
+-           schema:
+-             $ref: '#/components/schemas/LoginRequest'
+-     responses:
+-       200:
+-         description: Login realizado com sucesso
+-         content:
+-           application/json:
+-             example:
+-               mensagem: Login realizado com sucesso!
+-               token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+-               usuario:
+-                 id_usuario: "xYz123AbC456Def789Ghi"
+-                 nomePerfil: João Silva
+-                 email: joao@email.com
+-       400:
+-         description: Usuário ou senha não informados
+-       401:
+-         description: Usuário ou senha inválidos
+-       500:
+-         description: Erro interno no servidor
  */
 app.post("/api/login", async (req, res) => {
-  try {
-    const { username, password } = req.body;
+    try {
+        const { username, password } = req.body;
 
-    if (!username || !password) {
-      return res.status(400).json({ erro: 'Informe usuário e senha.' });
-    }
+        if (!username || !password) {
+            return res.status(400).json({ erro: 'Informe usuário e senha.' });
+        }
 
-    const cn = await Conectar();
-    const resultado = await cn.request()
-      .input('username', sql.VarChar(100), username)
-      .input('password', sql.VarChar(255), password)
-      .query(`
+        const cn = await Conectar();
+        const resultado = await cn.request()
+            .input('username', sql.VarChar(100), username)
+            .query(`
         SELECT 
           u.id_usuario,
           u.nome AS nomePerfil,
-          u.email
+          u.email,
+          u.senha
         FROM dbo.USUARIO u
-        WHERE (u.email = @username OR u.cpf_cnpj = @username)
-          AND u.senha = @password;
+        WHERE u.email = @username OR u.cpf_cnpj = @username;
       `);
 
-    const usuario = resultado.recordset[0];
+        const usuario = resultado.recordset[0];
 
-    if (!usuario) {
-      return res.status(401).json({ erro: 'Usuário ou senha inválidos.' });
+        if (!usuario) {
+            return res.status(401).json({ erro: 'Usuário ou senha inválidos.' });
+        }
+
+        const senhaValida = await bcrypt.compare(password, usuario.senha);
+
+        if (!senhaValida) {
+            return res.status(401).json({ erro: 'Usuário ou senha inválidos.' });
+        }
+
+        const idCriptografado = criptografarId(usuario.id_usuario);
+
+        const payload = {
+            id_usuario: idCriptografado,
+            email: usuario.email
+        };
+
+        const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '2h' });
+
+        const { senha, ...usuarioSemSenha } = usuario;
+        usuarioSemSenha.id_usuario = idCriptografado;
+
+        return res.status(200).json({
+            mensagem: 'Login realizado com sucesso!',
+            token,
+            usuario: usuarioSemSenha
+        });
+    } catch (e) {
+        console.error("Erro no login:", e.message);
+        return res.status(500).json({ erro: e.message });
     }
-
-    const payload = {
-      id_usuario: usuario.id_usuario,
-      email: usuario.email
-    };
-
-    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '2h' });
-
-    return res.status(200).json({
-      mensagem: 'Login realizado com sucesso!',
-      token,
-      usuario
-    });
-  } catch (e) {
-    console.error("Erro no login:", e.message);
-    return res.status(500).json({ erro: e.message });
-  }
 });
 
 /**
- * @swagger
- * /api/usuarioSelecionado/{id}:
- *   get:
- *     summary: Retorna os dados completos do usuário para preenchimento de formulário de edição
- *     tags: [Usuários]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: ID numérico do usuário
- *     responses:
- *       200:
- *         description: Dados carregados com sucesso
- *       500:
- *         description: Erro ao buscar usuário
+- @swagger
+- /api/usuarioSelecionado/{id}:
+-   get:
+-     summary: Retorna os dados completos do usuário para preenchimento de formulário de edição
+-     tags: [Usuários]
+-     parameters:
+-       - in: path
+-         name: id
+-         required: true
+-         schema:
+-           type: string
+-         description: ID criptografado do usuário
+-     responses:
+-       200:
+-         description: Dados carregados com sucesso
+-       400:
+-         description: ID de usuário inválido
+-       401:
+-         description: Token não fornecido
+-       403:
+-         description: Token inválido ou expirado
+-       500:
+-         description: Erro ao buscar usuário
  */
 app.get("/api/usuarioSelecionado/:id", autenticarToken, async (req, res) => {
     try {
-        const id = parseInt(req.params.id, 10);
+        const id = descriptografarId(req.params.id);
+
+        if (!id) {
+            return res.status(400).json({ erro: "ID de usuário inválido." });
+        }
 
         const cn = await Conectar();
         const resultado = await cn.request()
@@ -383,49 +462,54 @@ app.get("/api/usuarioSelecionado/:id", autenticarToken, async (req, res) => {
 });
 
 /**
- * @swagger
- * /api/atualizarUsuario/{id}:
- *   put:
- *     summary: Atualiza os dados cadastrais e o endereço de um usuário
- *     tags: [Usuários]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: ID numérico do usuário
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/UsuarioAtualizacao'
- *     responses:
- *       200:
- *         description: Usuário atualizado com sucesso
- *       500:
- *         description: Erro ao atualizar usuário
+- @swagger
+- /api/atualizarUsuario/{id}:
+-   put:
+-     summary: Atualiza os dados cadastrais e o endereço de um usuário
+-     tags: [Usuários]
+-     parameters:
+-       - in: path
+-         name: id
+-         required: true
+-         schema:
+-           type: string
+-         description: ID criptografado do usuário
+-     requestBody:
+-       required: true
+-       content:
+-         application/json:
+-           schema:
+-             $ref: '#/components/schemas/UsuarioAtualizacao'
+-     responses:
+-       200:
+-         description: Usuário atualizado com sucesso
+-         content:
+-           application/json:
+-             example:
+-               campos:
+-                 id_usuario: "xYz123AbC456Def789Ghi"
+-                 nomePerfil: João Silva
+-                 email: joao@email.com
+-       400:
+-         description: ID de usuário inválido
+-       401:
+-         description: Token não fornecido
+-       403:
+-         description: Token inválido ou expirado
+-       500:
+-         description: Erro ao atualizar usuário
  */
 app.put("/api/atualizarUsuario/:id", autenticarToken, async (req, res) => {
     try {
-        await Conectar();
+        const id = descriptografarId(req.params.id);
 
-        const id = parseInt(req.params.id);
+        if (!id) {
+            return res.status(400).json({ erro: "ID de usuário inválido." });
+        }
 
         const {
-            nome,
-            cpf,
-            dataNasc,
-            telefone,
-            email,
-            cep,
-            endereco,
-            numero,
-            bairro,
-            estado,
-            cidade,
-            complemento
+            nome, cpf, dataNasc, telefone, email,
+            cep, endereco, numero, bairro, estado, cidade, complemento
         } = req.body;
 
         const cn = await Conectar();
@@ -445,72 +529,71 @@ app.put("/api/atualizarUsuario/:id", autenticarToken, async (req, res) => {
             .input("complemento", sql.VarChar(60), complemento)
             .query(`
                 UPDATE dbo.USUARIO
-                    SET
-                        nome = @nome,
-                        email = @email,
-                        telefone = @telefone,
-                        cpf_cnpj = @cpf,
-                        data_nasc = @dataNasc
+                SET nome = @nome, email = @email, telefone = @telefone,
+                    cpf_cnpj = @cpf, data_nasc = @dataNasc
                 WHERE id_usuario = @id;
 
                 UPDATE dbo.ENDERECO 
-                    SET
-                        cep = @cep,
-                        logradouro = @endereco,
-                        numero = @numero,
-                        complemento = @complemento,
-                        bairro = @bairro,
-                        cidade = @cidade,
-                        uf = @estado
+                SET cep = @cep, logradouro = @endereco, numero = @numero,
+                    complemento = @complemento, bairro = @bairro,
+                    cidade = @cidade, uf = @estado
                 WHERE id_usuario = @id;
 
-                SELECT 
-                    u.id_usuario,
-                    u.nome AS nomePerfil,
-                    u.email
+                SELECT u.id_usuario, u.nome AS nomePerfil, u.email
                 FROM dbo.USUARIO u
                 WHERE u.id_usuario = @id;
             `);
 
-            return res.status(200).json({
-                "campos": campo.recordset[0]
-            });
+        const usuarioAtualizado = campo.recordset[0];
+        if (usuarioAtualizado) {
+            usuarioAtualizado.id_usuario = req.params.id; 
+        }
+
+        return res.status(200).json({ campos: usuarioAtualizado });
     } catch (e) {
-        return res.status(500).json({
-            "Erro": e.message
-        })
+        return res.status(500).json({ erro: e.message });
     }
 });
 
 /**
- * @swagger
- * /api/deletarUsuario/{id}:
- *   delete:
- *     summary: Remove o endereço e o cadastro de um usuário pelo ID
- *     tags: [Usuários]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: ID numérico do usuário
- *     responses:
- *       200:
- *         description: Usuário deletado com sucesso
- *         content:
- *           application/json:
- *             example:
- *               mensagem: Deletado com sucesso!
- *               id: 1
- *       404:
- *         description: Nenhum usuário encontrado com o ID informado
- *       500:
- *         description: Erro ao deletar usuário
+- @swagger
+- /api/deletarUsuario/{id}:
+-   delete:
+-     summary: Remove o endereço e o cadastro de um usuário pelo ID
+-     tags: [Usuários]
+-     parameters:
+-       - in: path
+-         name: id
+-         required: true
+-         schema:
+-           type: string
+-         description: ID criptografado do usuário
+-     responses:
+-       200:
+-         description: Usuário deletado com sucesso
+-         content:
+-           application/json:
+-             example:
+-               mensagem: Deletado com sucesso!
+-               id: "xYz123AbC456Def789Ghi"
+-       400:
+-         description: ID de usuário inválido
+-       401:
+-         description: Token não fornecido
+-       403:
+-         description: Token inválido ou expirado
+-       404:
+-         description: Nenhum usuário encontrado com o ID informado
+-       500:
+-         description: Erro ao deletar usuário
  */
 app.delete("/api/deletarUsuario/:id", autenticarToken, async (req, res) => {
     try {
-        const id = parseInt(req.params.id, 10);
+        const id = descriptografarId(req.params.id);
+
+        if (!id) {
+            return res.status(400).json({ erro: "ID de usuário inválido." });
+        }
 
         const cn = await Conectar();
         const resultado = await cn.request()
@@ -520,7 +603,7 @@ app.delete("/api/deletarUsuario/:id", autenticarToken, async (req, res) => {
                 WHERE id_usuario = @id;
 
                 DELETE FROM dbo.USUARIO
-                OUTPUT DELETED.*
+                OUTPUT DELETED.id_usuario
                 WHERE id_usuario = @id;
             `);
 
@@ -530,14 +613,13 @@ app.delete("/api/deletarUsuario/:id", autenticarToken, async (req, res) => {
 
         return res.status(200).json({
             mensagem: "Deletado com sucesso!",
-            id: id
+            id: req.params.id
         });
     } catch (e) {
         console.error("Erro ao deletar usuário:", e.message);
         return res.status(500).json({ erro: e.message });
     }
 });
-
 
 // app.listen(port, () => {
 //     console.log(`servidor http://localhost:${port}`);
