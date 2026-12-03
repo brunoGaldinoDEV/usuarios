@@ -4,6 +4,8 @@ THEO MARCHETTI BARCELOS, 3011392523030
 GABRIELLA FERNANDA PIERAMI, 3011392513019
 PAULO VITOR LEMES, 3011392523027
 
+22
+
 # 🐾 Bem-Estar Animal
 Sistema web desenvolvido como Projeto Integrador do 3º semestre do curso de Desenvolvimento de Software Multiplataforma, com o objetivo de facilitar o gerenciamento de informações relacionadas aos animais e seus usuários.
 
