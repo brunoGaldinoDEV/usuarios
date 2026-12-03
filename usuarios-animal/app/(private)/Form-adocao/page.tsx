@@ -10,7 +10,7 @@ import style from './Form_Adocao.module.css';
 import { useFormik, FormikProvider } from "formik";
 import * as Yup from "yup";
 import { useState } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 
 export default function Form_Adocao() {
   
@@ -97,9 +97,10 @@ const formik = useFormik<IFormAdocaoForm>({
 
       setValidacao({
         show: true,
-        message: data.mensagem || "Formulário de adoção enviado com sucesso!",
+        message: "Formulário de adoção enviado com sucesso!",
         variante: "success",
       });
+      alert('Formulário de adoção enviado com sucesso!')
       resetForm();
     } catch (error) {
       setValidacao({

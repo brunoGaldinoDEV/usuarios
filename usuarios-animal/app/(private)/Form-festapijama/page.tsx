@@ -10,7 +10,7 @@ import { FormikProvider, useFormik } from "formik";
 import style from "./Form_FestaPijama.module.css";
 import * as Yup from 'yup';
 import { useState } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 
 export default function Form_Festa_Pijama() {
 
@@ -127,7 +127,7 @@ export default function Form_Festa_Pijama() {
                     return;
                 }
 
-                alert(data.mensagem || "Formulário de Festa do Pijama enviado com sucesso!");
+                alert("Formulário de Festa do Pijama enviado com sucesso!");
                 resetForm();
             } catch (error) {
                 alert("Erro de conexão com o servidor.");
